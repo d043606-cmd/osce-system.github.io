@@ -641,6 +641,13 @@ let seniority='',dept='',testType='pre',resultEnterTime=0;
 const syn=window.speechSynthesis;
 const DB='osce_ai_v11';
 const LOCK_MS=900000; // 15分鐘時間鎖（毫秒）
+// ── 表2 預期目標值（可自行修改，只影響後台顯示，不影響任何資料）──
+const GOALS={
+  gain:10,        // 後測平均較前測進步 ≥ 10 分
+  passRate:90,    // 後測及格率（≥70分）≥ 90%
+  sat:4.0,        // 滿意度平均 ≥ 4.0（5分量表）
+  manualMin:0     // 傳統人工監考＋批改每人所需分鐘數；填 0 則不顯示節省時數
+};
 
 function loadR(){try{return JSON.parse(localStorage.getItem(DB)||'[]')}catch{return[]}}
 function saveR(r){const a=loadR();a.unshift(r);if(a.length>300)a.splice(300);localStorage.setItem(DB,JSON.stringify(a))}
@@ -965,6 +972,47 @@ function rdOV(){
         <div class="sb"><div class="sv" style="color:${bc(parseFloat(postAvg))}">${postR.filter(r=>r.pass).length}/${postR.length}</div><div class="sl">後測及格人數</div></div>
       </div></div>`;
   }
+  // 表2 預期目標達成
+  el.innerHTML+=renderGoals(R);
+}
+
+// ── 表2 預期目標達成分析（只讀取資料、不寫入）──
+function gScore(r){const v=r.score;if(typeof v==='number')return v;const n=parseFloat(String(v||'').split('/')[0]);return isNaN(n)?0:n}
+function gTime(r){const t=Date.parse(String(r.ts||'').replace(/\//g,'-'));return isNaN(t)?0:t}
+function renderGoals(R){
+  const byName={};
+  R.forEach(r=>{const n=String(r.name||'').trim();if(!n||(r.testType!=='pre'&&r.testType!=='post'))return;
+    (byName[n]=byName[n]||{pre:[],post:[]})[r.testType].push(r)});
+  // 配對：同一姓名取「最早一次前測」與「最近一次後測」
+  const pairs=[];const postPeople=[];
+  Object.entries(byName).forEach(([n,o])=>{
+    const pre=o.pre.sort((a,b)=>gTime(a)-gTime(b))[0];
+    const post=o.post.sort((a,b)=>gTime(b)-gTime(a))[0];
+    if(post)postPeople.push(post);
+    if(pre&&post)pairs.push({n,pre:gScore(pre),post:gScore(post)});
+  });
+  const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
+  const preA=avg(pairs.map(p=>p.pre)),postA=avg(pairs.map(p=>p.post));
+  const gain=pairs.length?postA-preA:null;
+  const improved=pairs.filter(p=>p.post>p.pre).length;
+  const passN=postPeople.filter(r=>gScore(r)>=70).length;
+  const passRate=postPeople.length?passN/postPeople.length*100:null;
+  const sv=R.filter(r=>r.s1>0||r.s2>0).map(r=>{const v=['s1','s2','s3','s4','s5','s6','s7','s8'].map(k=>+r[k]||0).filter(x=>x>=1);return v.length?avg(v):null}).filter(v=>v!==null);
+  const sat=avg(sv);
+  const nAuto=R.length;
+  const ok=(v,t)=>v===null?'<span style="color:rgba(255,255,255,.35)">資料不足</span>':(v>=t?'<span style="color:#39ff14">✓ 達標</span>':'<span style="color:#ff3553">✕ 未達標</span>');
+  const row=(goal,ind,act,tgt,st)=>`<tr><td style="padding:.38rem .3rem;font-weight:700">${goal}</td><td style="padding:.38rem .3rem;color:rgba(255,255,255,.6)">${ind}</td><td style="padding:.38rem .3rem;text-align:center" class="orb">${act}</td><td style="padding:.38rem .3rem;text-align:center;color:rgba(255,255,255,.6)">${tgt}</td><td style="padding:.38rem .3rem;text-align:center">${st}</td></tr>`;
+  const saved=GOALS.manualMin>0?`<br><span style="font-size:.6rem;color:rgba(255,255,255,.45)">累計節省約 ${(nAuto*GOALS.manualMin/60).toFixed(1)} 小時</span>`:'';
+  return `<div class="dc"><div class="dt">🎯 預期目標達成（表2）</div>
+  <div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:.66rem">
+  <thead><tr style="color:rgba(255,255,255,.45);border-bottom:1px solid rgba(255,255,255,.12)"><th style="text-align:left;padding:.3rem">目標</th><th style="text-align:left;padding:.3rem">指標</th><th style="padding:.3rem">實際值</th><th style="padding:.3rem">目標值</th><th style="padding:.3rem">狀態</th></tr></thead><tbody>
+  ${row('提升採血知能','後測平均較前測進步',gain===null?'—':`${gain>=0?'+':''}${gain.toFixed(1)} 分<br><span style="font-size:.55rem;color:rgba(255,255,255,.4)">${preA.toFixed(1)} → ${postA.toFixed(1)}（配對 n=${pairs.length}）</span>`,`≥ ${GOALS.gain} 分`,ok(gain,GOALS.gain))}
+  ${row('確保技術達標','後測及格率（≥70分）',passRate===null?'—':`${passRate.toFixed(1)}%<br><span style="font-size:.55rem;color:rgba(255,255,255,.4)">${passN}/${postPeople.length} 人</span>`,`≥ ${GOALS.passRate}%`,ok(passRate,GOALS.passRate))}
+  ${row('學員接受度','滿意度平均（5分量表）',sat===null?'—':`${sat.toFixed(2)}<br><span style="font-size:.55rem;color:rgba(255,255,255,.4)">n=${sv.length}</span>`,`≥ ${GOALS.sat.toFixed(1)}`,ok(sat,GOALS.sat))}
+  ${row('減輕教學人力','每位學員評量所需教師時間',`0 分鐘<br><span style="font-size:.55rem;color:rgba(255,255,255,.4)">自動評量 ${nAuto} 人次</span>${saved}`,'0 分鐘（系統自動）','<span style="color:#39ff14">✓ 達標</span>')}
+  </tbody></table></div>
+  <div style="font-size:.55rem;color:rgba(255,255,255,.32);margin-top:.45rem;line-height:1.6">＊進步幅度只計算「同一姓名同時有前測與後測」的學員（最早前測 vs 最近後測）；及格率以每人最近一次後測計算；練習模式不列入。<br>＊${pairs.length?`配對學員中 ${improved}/${pairs.length} 人後測分數高於前測。`:'目前尚無可配對的前後測資料。'}</div>
+  </div>`;
 }
 function rdQS(){
   const el=document.getElementById('t-qs'),R=DASH_DATA.length?DASH_DATA:loadR();
