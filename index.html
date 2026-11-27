@@ -211,6 +211,10 @@ textarea:focus{border-color:var(--c)}
   border-bottom:2px solid transparent;transition:all .15s;min-height:36px}
 .tbtn.active{color:var(--c);border-bottom-color:var(--c);font-weight:700}
 .tp{display:none}.tp.active{display:block}
+.pfin{background:rgba(0,242,255,.06);border:1px solid rgba(0,242,255,.25);color:#fff;border-radius:.4rem;padding:.22rem .35rem;font-size:.66rem;color-scheme:dark;font-family:inherit}
+.pfq{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.15);color:rgba(255,255,255,.6);border-radius:9999px;padding:.18rem .55rem;font-size:.6rem;cursor:pointer;font-family:inherit}
+.pfq.on{background:rgba(0,242,255,.14);border-color:rgba(0,242,255,.5);color:var(--c)}
+.ppt{width:100%;border-collapse:collapse;font-size:.64rem}.ppt th{color:rgba(255,255,255,.45);font-weight:500;padding:.3rem;border-bottom:1px solid rgba(255,255,255,.12)}.ppt td{padding:.32rem .3rem;border-bottom:1px solid rgba(255,255,255,.05);text-align:center}
 .dc{background:rgba(0,15,35,.82);border:1px solid rgba(0,242,255,.16);border-radius:.875rem;padding:.82rem;margin-bottom:.72rem}
 .dt{font-family:"Orbitron",sans-serif;font-size:.5rem;letter-spacing:.2em;color:var(--c);margin-bottom:.62rem;text-transform:uppercase}
 .sg{display:grid;grid-template-columns:1fr 1fr;gap:.38rem}
@@ -543,8 +547,19 @@ textarea:focus{border-color:var(--c)}
       <button id="B_restart_dash" class="gb gb-d" style="width:auto;padding:.32rem .6rem;font-size:.65rem;border-radius:.45rem">↩ 重新開始</button>
     </div>
   </div>
+  <div id="pfbar" style="padding:0 1rem .5rem;flex-shrink:0">
+    <div style="display:flex;align-items:center;gap:.3rem;flex-wrap:wrap;font-size:.66rem;color:rgba(255,255,255,.6)">
+      <span>📅 統計期間</span>
+      <input type="date" id="pf_from" class="pfin"><span>～</span><input type="date" id="pf_to" class="pfin">
+    </div>
+    <div style="display:flex;gap:.28rem;flex-wrap:wrap;margin-top:.35rem">
+      <button class="pfq" data-q="all">全部</button><button class="pfq" data-q="today">今天</button><button class="pfq" data-q="7">近7天</button><button class="pfq" data-q="30">近30天</button><button class="pfq" data-q="month">本月</button><button class="pfq" data-q="lastmonth">上月</button>
+      <span id="pf_info" style="font-size:.58rem;color:rgba(255,255,255,.4);align-self:center;margin-left:.2rem"></span>
+    </div>
+  </div>
   <div class="tnav">
     <button class="tbtn active" data-tab="ov">總覽</button>
+    <button class="tbtn" data-tab="pp">前後測</button>
     <button class="tbtn" data-tab="qs">題目分析</button>
     <button class="tbtn" data-tab="st">滿意度</button>
     <button class="tbtn" data-tab="rc">歷史</button>
@@ -553,6 +568,7 @@ textarea:focus{border-color:var(--c)}
     <div id="t-ov" class="tp active"></div>
     <div id="t-qs" class="tp"></div>
     <div id="t-st" class="tp"></div>
+    <div id="t-pp" class="tp"></div>
     <div id="t-rc" class="tp"></div>
   </div>
 </div>
@@ -799,7 +815,7 @@ function goDash(back){
 // 從試算表抓取所有資料
 let DASH_DATA=[];
 function fetchDashData(){
-  const tabs=['t-ov','t-qs','t-st','t-rc'];
+  const tabs=['t-ov','t-pp','t-qs','t-st','t-rc'];
   tabs.forEach(t=>{
     const el=document.getElementById(t);
     if(el) el.innerHTML='<p style="color:rgba(255,255,255,.5);font-size:.8rem;padding:1rem 0;text-align:center">⏳ 從雲端載入資料中...</p>';
@@ -815,7 +831,7 @@ function fetchDashData(){
         DASH_DATA=loadR().map(r=>({
           ts:r.ts||'',name:r.name||'',seniority:r.seniority||'',dept:r.dept||'',
           testType:r.testType||'practice',score:r.score||0,pass:r.pass||false,
-          dur:r.dur||0,qs:r.qs||[],
+          dur:r.dur||0,qs:r.qs||r.qr||[],qr:r.qr||r.qs||[],
           s1:r.s1||0,s2:r.s2||0,s3:r.s3||0,s4:r.s4||0,s5:r.s5||0,
           s6:r.s6||0,s7:r.s7||0,s8:r.s8||0,
           aiReadSec:r.aiReadSec||0,comment:r.comment||''
@@ -828,7 +844,7 @@ function fetchDashData(){
       DASH_DATA=loadR().map(r=>({
         ts:r.ts||'',name:r.name||'',seniority:r.seniority||'',dept:r.dept||'',
         testType:r.testType||'practice',score:r.score||0,pass:r.pass||false,
-        dur:r.dur||0,qs:r.qs||[],
+        dur:r.dur||0,qs:r.qs||r.qr||[],qr:r.qr||r.qs||[],
         s1:r.s1||0,s2:r.s2||0,s3:r.s3||0,s4:r.s4||0,s5:r.s5||0,
         s6:r.s6||0,s7:r.s7||0,s8:r.s8||0,
         aiReadSec:r.aiReadSec||0,comment:r.comment||''
@@ -935,17 +951,17 @@ function submitSurvey(){
 }
 
 function switchTab(id){document.querySelectorAll('.tp').forEach(p=>p.classList.remove('active'));document.querySelectorAll('.tbtn').forEach(b=>b.classList.toggle('active',b.dataset.tab===id));document.getElementById('t-'+id).classList.add('active')}
-function renderDash(){rdOV();rdQS();rdST();rdRC();}
+function renderDash(){updPfInfo();rdOV();rdPP();rdQS();rdST();rdRC();}
 function bc(p){return p>=80?'#39ff14':p>=60?'#fcd34d':'#ff3553'}
 function stars(n){const r=Math.round(n);return'★'.repeat(r)+'☆'.repeat(5-r)}
 
 function rdOV(){
-  const el=document.getElementById('t-ov'),R=DASH_DATA.length?DASH_DATA:loadR();
+  const el=document.getElementById('t-ov'),R=getR();
   if(!R.length){el.innerHTML='<p style="color:rgba(255,255,255,.35);font-size:.78rem;padding:.75rem 0">尚無考核紀錄</p>';return}
-  const t=R.length,p=R.filter(r=>r.pass).length,pr=Math.round(p/t*100);
-  const as=(R.reduce((s,r)=>s+(r.score||0),0)/t).toFixed(1);
+  const t=R.length,p=R.filter(r=>gScore(r)>=70).length,pr=Math.round(p/t*100);
+  const as=(R.reduce((s,r)=>s+gScore(r),0)/t).toFixed(1);
   const dd=R.filter(r=>r.dur>0),ad=dd.length?Math.round(dd.reduce((s,r)=>s+r.dur,0)/dd.length):0;
-  const bars=R.slice(0,10).reverse().map(r=>`<div title="${r.name} ${r.score}分" style="flex:1;height:${Math.round((r.score||0)*.5)+4}px;background:${bc(r.score||0)};border-radius:2px 2px 0 0;opacity:.8"></div>`).join('');
+  const bars=R.slice(0,10).reverse().map(r=>`<div title="${r.name} ${gScore(r)}分" style="flex:1;height:${Math.round(gScore(r)*.5)+4}px;background:${bc(gScore(r))};border-radius:2px 2px 0 0;opacity:.8"></div>`).join('');
   el.innerHTML=`<div class="dc"><div class="dt">總覽統計</div><div class="sg">
     <div class="sb"><div class="sv">${t}</div><div class="sl">總考核人次</div></div>
     <div class="sb"><div class="sv" style="color:${bc(pr)}">${pr}%</div><div class="sl">及格率（≥70分）</div></div>
@@ -957,40 +973,15 @@ function rdOV(){
     <div style="display:flex;justify-content:space-between;font-size:.52rem;color:rgba(255,255,255,.24);margin-top:.22rem"><span>← 較早</span><span>最近 →</span></div>
   </div>`;
 
-  // 前後測分析
-  const preR=R.filter(r=>r.testType==='pre'),postR=R.filter(r=>r.testType==='post');
-  if(preR.length>0&&postR.length>0){
-    const preAvg=(preR.reduce((s,r)=>s+(r.score||0),0)/preR.length).toFixed(1);
-    const postAvg=(postR.reduce((s,r)=>s+(r.score||0),0)/postR.length).toFixed(1);
-    const diff=(parseFloat(postAvg)-parseFloat(preAvg)).toFixed(1);
-    const diffColor=diff>=0?'#39ff14':'#ff3553';
-    el.innerHTML+=`<div class="dc"><div class="dt">📈 前後測比較</div>
-      <div class="sg">
-        <div class="sb"><div class="sv">${preAvg}</div><div class="sl">前測平均分（n=${preR.length}）</div></div>
-        <div class="sb"><div class="sv">${postAvg}</div><div class="sl">後測平均分（n=${postR.length}）</div></div>
-        <div class="sb"><div class="sv" style="color:${diffColor}">${diff>=0?'+':''}${diff}</div><div class="sl">進步幅度</div></div>
-        <div class="sb"><div class="sv" style="color:${bc(parseFloat(postAvg))}">${postR.filter(r=>r.pass).length}/${postR.length}</div><div class="sl">後測及格人數</div></div>
-      </div></div>`;
-  }
   // 表2 預期目標達成
   el.innerHTML+=renderGoals(R);
 }
 
 // ── 表2 預期目標達成分析（只讀取資料、不寫入）──
 function gScore(r){const v=r.score;if(typeof v==='number')return v;const n=parseFloat(String(v||'').split('/')[0]);return isNaN(n)?0:n}
-function gTime(r){const t=Date.parse(String(r.ts||'').replace(/\//g,'-'));return isNaN(t)?0:t}
+function gTime(r){const d=parseTs(r.ts);return d?d.getTime():0}
 function renderGoals(R){
-  const byName={};
-  R.forEach(r=>{const n=String(r.name||'').trim();if(!n||(r.testType!=='pre'&&r.testType!=='post'))return;
-    (byName[n]=byName[n]||{pre:[],post:[]})[r.testType].push(r)});
-  // 配對：同一姓名取「最早一次前測」與「最近一次後測」
-  const pairs=[];const postPeople=[];
-  Object.entries(byName).forEach(([n,o])=>{
-    const pre=o.pre.sort((a,b)=>gTime(a)-gTime(b))[0];
-    const post=o.post.sort((a,b)=>gTime(b)-gTime(a))[0];
-    if(post)postPeople.push(post);
-    if(pre&&post)pairs.push({n,pre:gScore(pre),post:gScore(post)});
-  });
+  const P=buildPairs(R),pairs=P.pairs.map(p=>({n:p.n,pre:p.preS,post:p.postS})),postPeople=P.postPeople;
   const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
   const preA=avg(pairs.map(p=>p.pre)),postA=avg(pairs.map(p=>p.post));
   const gain=pairs.length?postA-preA:null;
@@ -1003,7 +994,7 @@ function renderGoals(R){
   const ok=(v,t)=>v===null?'<span style="color:rgba(255,255,255,.35)">資料不足</span>':(v>=t?'<span style="color:#39ff14">✓ 達標</span>':'<span style="color:#ff3553">✕ 未達標</span>');
   const row=(goal,ind,act,tgt,st)=>`<tr><td style="padding:.38rem .3rem;font-weight:700">${goal}</td><td style="padding:.38rem .3rem;color:rgba(255,255,255,.6)">${ind}</td><td style="padding:.38rem .3rem;text-align:center" class="orb">${act}</td><td style="padding:.38rem .3rem;text-align:center;color:rgba(255,255,255,.6)">${tgt}</td><td style="padding:.38rem .3rem;text-align:center">${st}</td></tr>`;
   const saved=GOALS.manualMin>0?`<br><span style="font-size:.6rem;color:rgba(255,255,255,.45)">累計節省約 ${(nAuto*GOALS.manualMin/60).toFixed(1)} 小時</span>`:'';
-  return `<div class="dc"><div class="dt">🎯 預期目標達成（表2）</div>
+  return `<div class="dc"><div class="dt">🎯 預期目標達成（表2）</div><div style="font-size:.58rem;color:rgba(255,255,255,.45);margin:-.3rem 0 .5rem">期間：${pfLabel()}</div>
   <div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:.66rem">
   <thead><tr style="color:rgba(255,255,255,.45);border-bottom:1px solid rgba(255,255,255,.12)"><th style="text-align:left;padding:.3rem">目標</th><th style="text-align:left;padding:.3rem">指標</th><th style="padding:.3rem">實際值</th><th style="padding:.3rem">目標值</th><th style="padding:.3rem">狀態</th></tr></thead><tbody>
   ${row('提升採血知能','後測平均較前測進步',gain===null?'—':`${gain>=0?'+':''}${gain.toFixed(1)} 分<br><span style="font-size:.55rem;color:rgba(255,255,255,.4)">${preA.toFixed(1)} → ${postA.toFixed(1)}（配對 n=${pairs.length}）</span>`,`≥ ${GOALS.gain} 分`,ok(gain,GOALS.gain))}
@@ -1014,8 +1005,117 @@ function renderGoals(R){
   <div style="font-size:.55rem;color:rgba(255,255,255,.32);margin-top:.45rem;line-height:1.6">＊進步幅度只計算「同一姓名同時有前測與後測」的學員（最早前測 vs 最近後測）；及格率以每人最近一次後測計算；練習模式不列入。<br>＊${pairs.length?`配對學員中 ${improved}/${pairs.length} 人後測分數高於前測。`:'目前尚無可配對的前後測資料。'}</div>
   </div>`;
 }
+// ── 統計期間篩選（只影響後台顯示）──
+let PF={from:'',to:''};
+function parseTs(v){
+  if(!v)return null;const s=String(v);
+  if(/T\d{2}:\d{2}.*(Z|[+-]\d{2}:?\d{2})$/.test(s)){const t=Date.parse(s);return isNaN(t)?null:new Date(t)}
+  const m=s.match(/(\d{4})\D(\d{1,2})\D(\d{1,2})(?:\D+(\d{1,2}):(\d{2}))?/);
+  return m?new Date(+m[1],+m[2]-1,+m[3],+(m[4]||0),+(m[5]||0)):null;
+}
+function ymd(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function inPeriod(r){
+  if(!PF.from&&!PF.to)return true;
+  const d=parseTs(r.ts);if(!d)return false;const k=ymd(d);
+  return (!PF.from||k>=PF.from)&&(!PF.to||k<=PF.to);
+}
+function getR(){const all=DASH_DATA.length?DASH_DATA:loadR();return all.filter(inPeriod)}
+function pfLabel(){return (!PF.from&&!PF.to)?'全部資料':`${PF.from||'最早'} ～ ${PF.to||'最新'}`}
+function updPfInfo(){const all=DASH_DATA.length?DASH_DATA:loadR();const el=document.getElementById('pf_info');if(el)el.textContent=`此期間 ${getR().length} 筆 / 全部 ${all.length} 筆`}
+function setPeriod(from,to,q){
+  PF={from:from||'',to:to||''};
+  document.getElementById('pf_from').value=PF.from;document.getElementById('pf_to').value=PF.to;
+  document.querySelectorAll('.pfq').forEach(b=>b.classList.toggle('on',b.dataset.q===q));
+  renderDash();
+}
+function quickPeriod(q){
+  const t=new Date(),d=n=>{const x=new Date(t);x.setDate(x.getDate()-n);return ymd(x)};
+  if(q==='all')return setPeriod('','',q);
+  if(q==='today')return setPeriod(ymd(t),ymd(t),q);
+  if(q==='7')return setPeriod(d(6),ymd(t),q);
+  if(q==='30')return setPeriod(d(29),ymd(t),q);
+  if(q==='month')return setPeriod(ymd(new Date(t.getFullYear(),t.getMonth(),1)),ymd(t),q);
+  if(q==='lastmonth')return setPeriod(ymd(new Date(t.getFullYear(),t.getMonth()-1,1)),ymd(new Date(t.getFullYear(),t.getMonth(),0)),q);
+}
+
+// ── 前後測配對：同一姓名取「最早前測」與其後「最近一次後測」──
+function buildPairs(R){
+  const by={};
+  R.forEach(r=>{const n=String(r.name||'').trim();if(!n||(r.testType!=='pre'&&r.testType!=='post'))return;(by[n]=by[n]||{pre:[],post:[]})[r.testType].push(r)});
+  const pairs=[],postPeople=[];let onlyPre=0,onlyPost=0;
+  Object.entries(by).forEach(([n,o])=>{
+    const pre=o.pre.sort((a,b)=>gTime(a)-gTime(b))[0];
+    const posts=o.post.sort((a,b)=>gTime(b)-gTime(a));
+    if(posts[0])postPeople.push(posts[0]);
+    const post=pre?(posts.find(p=>!gTime(p)||!gTime(pre)||gTime(p)>=gTime(pre))):null;
+    if(pre&&post)pairs.push({n,pre,post,preS:gScore(pre),postS:gScore(post),d:gScore(post)-gScore(pre)});
+    else if(pre)onlyPre++;else if(posts[0])onlyPost++;
+  });
+  return {pairs,postPeople,onlyPre,onlyPost};
+}
+// 配對 t 檢定（雙尾）
+function lgam(x){const c=[76.18009172947146,-86.50532032941677,24.01409824083091,-1.231739572450155,.1208650973866179e-2,-.5395239384953e-5];let y=x,t=x+5.5;t-=(x+.5)*Math.log(t);let s=1.000000000190015;for(const v of c)s+=v/++y;return -t+Math.log(2.5066282746310005*s/x)}
+function betacf(a,b,x){let qab=a+b,qap=a+1,qam=a-1,c=1,d=1-qab*x/qap;if(Math.abs(d)<1e-30)d=1e-30;d=1/d;let h=d;for(let m=1;m<=200;m++){const m2=2*m;let aa=m*(b-m)*x/((qam+m2)*(a+m2));d=1+aa*d;if(Math.abs(d)<1e-30)d=1e-30;c=1+aa/c;if(Math.abs(c)<1e-30)c=1e-30;d=1/d;h*=d*c;aa=-(a+m)*(qab+m)*x/((a+m2)*(qap+m2));d=1+aa*d;if(Math.abs(d)<1e-30)d=1e-30;c=1+aa/c;if(Math.abs(c)<1e-30)c=1e-30;d=1/d;const del=d*c;h*=del;if(Math.abs(del-1)<3e-7)break}return h}
+function ibeta(a,b,x){if(x<=0)return 0;if(x>=1)return 1;const bt=Math.exp(lgam(a+b)-lgam(a)-lgam(b)+a*Math.log(x)+b*Math.log(1-x));return x<(a+1)/(a+b+2)?bt*betacf(a,b,x)/a:1-bt*betacf(b,a,1-x)/b}
+function pairedT(ds){
+  const n=ds.length;if(n<2)return null;const m=ds.reduce((a,b)=>a+b,0)/n;
+  const sd=Math.sqrt(ds.reduce((a,b)=>a+(b-m)*(b-m),0)/(n-1));
+  if(sd===0)return {t:null,p:m===0?1:0,df:n-1,sd};
+  const t=m/(sd/Math.sqrt(n)),df=n-1;return {t,df,sd,p:ibeta(df/2,.5,df/(df+t*t))};
+}
+function msd(a){if(!a.length)return null;const m=a.reduce((x,y)=>x+y,0)/a.length;const sd=a.length>1?Math.sqrt(a.reduce((x,y)=>x+(y-m)*(y-m),0)/(a.length-1)):0;return {m,sd}}
+
+let PP_ROWS=[];
+function rdPP(){
+  const el=document.getElementById('t-pp'),R=getR(),P=buildPairs(R),ps=P.pairs;
+  const head=`<div style="font-size:.6rem;color:rgba(255,255,255,.45);margin-bottom:.5rem">期間：${pfLabel()}</div>`;
+  if(!ps.length){el.innerHTML=head+`<div class="dc"><p style="color:rgba(255,255,255,.4);font-size:.74rem;padding:.4rem 0">此期間沒有可配對的前後測資料（同一姓名需同時有前測與後測）。<br>只有前測 ${P.onlyPre} 人、只有後測 ${P.onlyPost} 人。</p></div>`;PP_ROWS=[];return}
+  const pre=msd(ps.map(p=>p.preS)),post=msd(ps.map(p=>p.postS)),T=pairedT(ps.map(p=>p.d));
+  const up=ps.filter(p=>p.d>0).length,eq=ps.filter(p=>p.d===0).length,dn=ps.filter(p=>p.d<0).length;
+  const prePass=ps.filter(p=>p.preS>=70).length,postPass=ps.filter(p=>p.postS>=70).length;
+  const diff=post.m-pre.m,dc=diff>=0?'#39ff14':'#ff3553';
+  const pTxt=!T?'n<2，無法檢定':T.t===null?'差異皆相同，無法計算 t':`t(${T.df}) = ${T.t.toFixed(2)}，p ${T.p<.001?'< .001':'= '+T.p.toFixed(3)}`;
+  const sig=T&&T.t!==null?(T.p<.05?'<span style="color:#39ff14">達統計顯著（p&lt;.05）</span>':'<span style="color:#fcd34d">未達統計顯著</span>'):'';
+  // 各題前後測正確率
+  const nm=["核對醫囑","手部衛生","身份辨識","採血部位","靜脈抽血","試管順序","試管混合","止血處理","多選注意","溶血分析"];
+  const qrOf=r=>{const a=r.qr||r.qs||[];return Array.isArray(a)?a:String(a).split(/[,，\s]+/).map(Number)};
+  const qrows=nm.map((q,i)=>{
+    const a=ps.map(p=>qrOf(p.pre)[i]).filter(v=>v===0||v===1),b=ps.map(p=>qrOf(p.post)[i]).filter(v=>v===0||v===1);
+    if(!a.length||!b.length)return `<tr><td style="text-align:left">Q${i+1} ${q}</td><td>—</td><td>—</td><td>—</td></tr>`;
+    const ra=Math.round(a.filter(v=>v===1).length/a.length*100),rb=Math.round(b.filter(v=>v===1).length/b.length*100),dd=rb-ra;
+    return `<tr><td style="text-align:left">Q${i+1} ${q}</td><td style="color:${bc(ra)}">${ra}%</td><td style="color:${bc(rb)}">${rb}%</td><td style="color:${dd>0?'#39ff14':dd<0?'#ff3553':'rgba(255,255,255,.5)'};font-weight:700">${dd>0?'+':''}${dd}</td></tr>`}).join('');
+  // 個人明細
+  const senMap={'student':'護生','0-3m':'<3月','3-6m':'3-6月','6m-1y':'6月-1年','1y+':'1年+'};
+  PP_ROWS=[...ps].sort((a,b)=>b.d-a.d);
+  const prow=PP_ROWS.map(p=>`<tr><td style="text-align:left">${esc2(p.n)}</td><td>${senMap[p.post.seniority||p.pre.seniority]||'—'}</td><td>${p.preS}</td><td>${p.postS}</td><td style="color:${p.d>0?'#39ff14':p.d<0?'#ff3553':'rgba(255,255,255,.5)'};font-weight:700">${p.d>0?'+':''}${p.d}</td></tr>`).join('');
+  el.innerHTML=head+`<div class="dc"><div class="dt">📈 前後測成績變化（配對分析）</div>
+    <div class="sg">
+      <div class="sb"><div class="sv">${pre.m.toFixed(1)}</div><div class="sl">前測平均（SD ${pre.sd.toFixed(1)}）</div></div>
+      <div class="sb"><div class="sv">${post.m.toFixed(1)}</div><div class="sl">後測平均（SD ${post.sd.toFixed(1)}）</div></div>
+      <div class="sb"><div class="sv" style="color:${dc}">${diff>=0?'+':''}${diff.toFixed(1)}</div><div class="sl">平均進步分數</div></div>
+      <div class="sb"><div class="sv">${ps.length}</div><div class="sl">配對人數</div></div>
+      <div class="sb"><div class="sv" style="font-size:1rem">${prePass}/${ps.length} → ${postPass}/${ps.length}</div><div class="sl">及格人數（前 → 後）</div></div>
+      <div class="sb"><div class="sv" style="font-size:1rem"><span style="color:#39ff14">${up}</span> / ${eq} / <span style="color:#ff3553">${dn}</span></div><div class="sl">進步 / 持平 / 退步</div></div>
+    </div>
+    <div style="margin-top:.55rem;font-size:.66rem;line-height:1.7">配對 t 檢定：${pTxt}　${sig}</div>
+    <div style="font-size:.55rem;color:rgba(255,255,255,.32);margin-top:.2rem">＊只計算期間內同一姓名有前測且之後有後測者；另有只做前測 ${P.onlyPre} 人、只做後測 ${P.onlyPost} 人未列入。</div>
+  </div>
+  <div class="dc"><div class="dt">🧩 各題前後測正確率</div><table class="ppt"><thead><tr><th style="text-align:left">題目</th><th>前測</th><th>後測</th><th>變化</th></tr></thead><tbody>${qrows}</tbody></table></div>
+  <div class="dc"><div class="dt" style="display:flex;justify-content:space-between;align-items:center">👤 個人前後測明細<button onclick="exportPP()" class="pfq" style="text-transform:none;letter-spacing:0">⬇ 下載 CSV</button></div>
+    <div style="overflow-x:auto"><table class="ppt"><thead><tr><th style="text-align:left">姓名</th><th>年資</th><th>前測</th><th>後測</th><th>變化</th></tr></thead><tbody>${prow}</tbody></table></div></div>`;
+}
+function esc2(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function exportPP(){
+  if(!PP_ROWS.length)return;
+  const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+  const lines=[['姓名','年資','科別','前測時間','前測分數','後測時間','後測分數','進步分數'].map(q).join(',')]
+    .concat(PP_ROWS.map(p=>[p.n,p.post.seniority||p.pre.seniority,p.post.dept||p.pre.dept,p.pre.ts,p.preS,p.post.ts,p.postS,p.d].map(q).join(',')));
+  const blob=new Blob(['﻿'+lines.join('\r\n')],{type:'text/csv;charset=utf-8'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`前後測分析_${pfLabel().replace(/[ ～]+/g,'_')}.csv`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+}
+
 function rdQS(){
-  const el=document.getElementById('t-qs'),R=DASH_DATA.length?DASH_DATA:loadR();
+  const el=document.getElementById('t-qs'),R=getR();
   if(!R.length){el.innerHTML='<p style="color:rgba(255,255,255,.35);font-size:.78rem;padding:.75rem 0">尚無考核紀錄</p>';return}
   const nm=["核對醫囑","手部衛生","身份辨識","採血部位","靜脈抽血","試管順序","試管混合","止血處理","多選注意","溶血分析"];
   const st=nm.map((n,i)=>{const f=R.filter(r=>r.qr&&r.qr[i]>=0),c=f.filter(r=>r.qr[i]===1).length,rt=f.length?Math.round(c/f.length*100):null;return{n,rt}});
@@ -1032,7 +1132,7 @@ function rdQS(){
     <div class="dc"><div class="dt">💣 地雷題排行</div>${danger||'<p style="color:rgba(255,255,255,.35);font-size:.72rem">目前無明顯地雷題</p>'}</div>`;
 }
 function rdST(){
-  const el=document.getElementById('t-st'),R=DASH_DATA.length?DASH_DATA:loadR(),f=R.filter(r=>r.s1>0||r.s2>0);
+  const el=document.getElementById('t-st'),R=getR(),f=R.filter(r=>r.s1>0||r.s2>0);
   if(!f.length){el.innerHTML='<p style="color:rgba(255,255,255,.35);font-size:.78rem;padding:.75rem 0">尚無問卷資料</p>';return}
   const dims=['步驟記憶幫助','AI語音壓力感','臨床誘答性','AI學習建議幫助','整體滿意度','操作流暢度','情境真實性','臨床信心提升'];
   const keys=['s1','s2','s3','s4','s5','s6','s7','s8'];
@@ -1062,19 +1162,19 @@ function rdST(){
   <div class="dc"><div class="dt">💬 學員建議（最新5筆）</div>${cmt||'<p style="color:rgba(255,255,255,.35);font-size:.72rem">尚無建議</p>'}</div>`;
 }
 function rdRC(){
-  const el=document.getElementById('t-rc'),R=DASH_DATA.length?DASH_DATA:loadR();
+  const el=document.getElementById('t-rc'),R=getR();
   if(!R.length){el.innerHTML='<p style="color:rgba(255,255,255,.35);font-size:.78rem;padding:.75rem 0">尚無歷史紀錄</p>';return}
   const senMap={'student':'護生','0-3m':'<3月','3-6m':'3-6月','6m-1y':'6月-1年','1y+':'1年+','':`—`};
   const typeMap={'pre':'前測','post':'後測','practice':'練習','':`—`};
   const deptMap={'internal':'內科','surgical':'外科','icu':'加護','er':'急診','pediatric':'兒科','ob':'婦產科','other':'其他','':`—`};
-  const rows=R.slice(0,30).map(r=>{const c=r.pass?'#39ff14':'#ff3553';
+  const rows=R.slice(0,30).map(r=>{const ok=gScore(r)>=70,c=ok?'#39ff14':'#ff3553';
     const tag=r.testType?`<span style="font-size:.52rem;padding:.05rem .3rem;border-radius:.2rem;background:${r.testType==='pre'?'rgba(0,242,255,.15)':r.testType==='post'?'rgba(57,255,20,.15)':'rgba(255,255,255,.1)'};color:${r.testType==='pre'?'var(--c)':r.testType==='post'?'#39ff14':'rgba(255,255,255,.5)'}">${typeMap[r.testType]||r.testType}</span>`:'';
     return`<div class="pr"><div class="pd" style="background:${c}"></div>
       <div class="pi">
         <div style="font-weight:700;font-size:.72rem">${r.name} ${tag}</div>
         <div style="font-size:.58rem;color:rgba(255,255,255,.28)">${r.ts} · ${senMap[r.seniority]||''} · ${deptMap[r.dept]||''} · ${r.dur}s</div>
       </div>
-      <div class="ps" style="color:${c}">${r.score}分<br><span style="font-size:.5rem;color:rgba(255,255,255,.24)">${r.pass?'及格':'未及格'}</span></div>
+      <div class="ps" style="color:${c}">${gScore(r)}分<br><span style="font-size:.5rem;color:rgba(255,255,255,.24)">${ok?'及格':'未及格'}</span></div>
     </div>`}).join('');
   el.innerHTML=`<div class="dc"><div class="dt">歷史紀錄（最近30筆）</div>${rows}</div>
   <div style="text-align:center;margin:.32rem 0"><button onclick="if(confirm('確定清除所有紀錄？')){localStorage.removeItem('${DB}');renderDash()}" style="background:rgba(255,53,83,.1);border:1px solid rgba(255,53,83,.28);color:#ff3553;border-radius:.4rem;padding:.32rem .7rem;font-size:.66rem;cursor:pointer;font-family:'Noto Sans TC',sans-serif">清除所有紀錄</button></div>`;
@@ -1182,6 +1282,9 @@ window.addEventListener('load',()=>{
   document.getElementById('B_back_sv').addEventListener('click',()=>show('s-survey'));
   document.getElementById('B_restart_dash').addEventListener('click',()=>location.reload());
   document.querySelectorAll('.tbtn').forEach(b=>b.addEventListener('click',()=>switchTab(b.dataset.tab)));
+  document.querySelectorAll('.pfq[data-q]').forEach(b=>b.addEventListener('click',()=>quickPeriod(b.dataset.q)));
+  ['pf_from','pf_to'].forEach(id=>document.getElementById(id).addEventListener('change',()=>setPeriod(document.getElementById('pf_from').value,document.getElementById('pf_to').value,'')));
+  document.querySelector('.pfq[data-q="all"]').classList.add('on');
   document.getElementById('B_pw_cancel').addEventListener('click',closePW);
   document.getElementById('B_pw_ok').addEventListener('click',checkPW);
   document.getElementById('pwinput').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();checkPW()}});
