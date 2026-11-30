@@ -323,6 +323,8 @@ textarea:focus{border-color:var(--c)}
       <div class="steps" id="stu-steps"></div>
     </button>
 
+    <button id="B_newstu" style="background:none;border:none;color:rgba(255,255,255,.45);font-size:.7rem;text-decoration:underline;cursor:pointer;font-family:'Noto Sans TC',sans-serif;margin:-.35rem 0 .1rem;padding:.3rem">新學員／換人作答 →</button>
+
     <button id="B_teacher" class="hcard">
       <div class="hrow">
         <div class="hic" style="background:rgba(167,139,250,.14)">🩺</div>
@@ -830,7 +832,7 @@ let seniority='',dept='',testType='pre',resultEnterTime=0;
 const syn=window.speechSynthesis;
 const DB='osce_ai_v11';
 const LOCK_MS=900000; // （v11 舊版時間鎖，v12 改為「看完教學影片」才開放後測）
-const VIDEO_SRC='teaching-video.mp4'; // 與 index.html 放在同一個資料夾
+const VIDEO_SRC=encodeURI('靜脈抽血標準操作示範_OSCE教學影片_去院名版20261130.mp4'); // 與 index.html 放在同一個資料夾，檔名要完全相同
 const PROG_KEY='simmind_prog_v12';
 let adminPw='';
 // ── v12 學員進度（存在本機）：{姓名:{sen,dept,preAt,preScore,vidMax,videoAt,postAt,postScore}} ──
@@ -973,9 +975,16 @@ ${wrongDetails}
   }
 }
 
-function goName(){
+// 首頁學員卡：上一位學員直接接續下一步；沒有進度就到基本資料頁
+function continueStudent(){
+  const last=lsGet('simmind_last')||'';const p=getProg()[last];const st=stageOf(p);
+  if(last&&st===1){name=last;seniority=p.sen||'';dept=p.dept||'';testType='post';openVideo();return}
+  if(last&&st===2){name=last;seniority=p.sen||'';dept=p.dept||'';startPost();return}
+  goName(true);
+}
+function goName(fresh){
   const last=lsGet('simmind_last')||'';const st=stageOf(getProg()[last]);
-  if(last&&st>0&&st<4){document.getElementById('tname').value=last;selectType('post')}
+  if(!fresh&&last&&st>0&&st<4){document.getElementById('tname').value=last;selectType('post')}
   else{document.getElementById('tname').value='';selectType('pre')}
   updNameStatus();
   speak("歡迎進入臨床 OSCE AI 考核系統。請輸入您的姓名。");show('s-name');setTimeout(()=>document.getElementById('tname').focus(),600)}
@@ -996,11 +1005,13 @@ function selectType(t){
 function updNameStatus(){
   const nm=document.getElementById('tname').value.trim(),box=document.getElementById('lock-msg');
   const p=getProg()[nm];
-  if(!nm||!p){box.style.display='none';return}
+  if(!nm||!p){box.style.display='none';document.getElementById('B_name').textContent='確認，進入考核情境';return}
   const st=stageOf(p),ok=s=>s?'✓':'未完成';
   box.style.display='block';
   box.innerHTML=st===4?`✅ <strong>${esc2(nm)}</strong> 已完成全部訓練（前測 ${p.preScore??'—'} 分 → 後測 ${p.postScore??'—'} 分）。`
-    :`📋 <strong>${esc2(nm)}</strong>：前測 ${ok(p.preAt)}・教學影片 ${ok(p.videoAt)}・後測 ${ok(p.postAt)}<br>下一步：<strong>${STEP_NAMES[st]}</strong>${st>=1?'（請選「後測」，只需填姓名）':''}`;
+    :`📋 <strong>${esc2(nm)}</strong>：前測 ${ok(p.preAt)}・教學影片 ${ok(p.videoAt)}・後測 ${ok(p.postAt)}<br>下一步：<strong>${STEP_NAMES[st]}</strong>${st===1?'（選「後測」後按確認，會先播放教學影片）':st===2?'（選「後測」後按確認）':''}`;
+  const b=document.getElementById('B_name');
+  if(b)b.textContent=(testType==='post'&&st===1)?'確認，前往教學影片':'確認，進入考核情境';
 }
 function nameErr(msg){const e=document.getElementById('name-err');e.textContent=msg;e.style.display='block'}
 function goPatient(){
@@ -1568,7 +1579,8 @@ function checkPW(){
 }
 
 window.addEventListener('load',()=>{
-  document.getElementById('B_start').addEventListener('click',goName);
+  document.getElementById('B_start').addEventListener('click',continueStudent);
+  document.getElementById('B_newstu').addEventListener('click',()=>goName(true));
   document.getElementById('B_admin').addEventListener('click',openPW);
   document.getElementById('B_name').addEventListener('click',goPatient);
   // 科別「其他」顯示控制
