@@ -358,6 +358,7 @@ textarea:focus{border-color:var(--c)}
     <p style="color:rgba(255,255,255,.28);font-size:.75rem;margin-bottom:1.1rem">資料將用於成績紀錄與 AI 個人化建議，不對外公開</p>
 
     <input id="tname" class="txin" type="text" placeholder="護理師姓名（例：王小明）" maxlength="20" autocomplete="off" style="margin-bottom:.65rem">
+    <div id="resume-list" style="display:none;margin:-.3rem 0 .65rem;text-align:left"></div>
 
     <div id="pre-fields" style="display:grid;grid-template-columns:1fr 1fr;gap:.5rem;margin-bottom:.65rem">
       <div>
@@ -844,10 +845,10 @@ const STEP_NAMES=['前測','教學影片','後測','滿意度'];
 function renderSteps(el,stage){if(!el)return;el.innerHTML=STEP_NAMES.map((n,i)=>{const c=i<stage||stage===4?'done':i===stage?'now':'lock';return `<div class="stp ${c}">${c==='done'?'✓ ':c==='lock'?'🔒 ':''}${n}</div>`}).join('')}
 function renderHome(){
   const last=lsGet('simmind_last')||'';const p=getProg()[last];const st=stageOf(p);
-  renderSteps(document.getElementById('stu-steps'),p?st:0);
+  // 上一位已完成全部訓練 → 回到空白狀態，下一位學員直接開始（每支手機的進度各自獨立）
+  renderSteps(document.getElementById('stu-steps'),(p&&st<4)?st:0);
   const msg=document.getElementById('stu-status');
-  if(!p)msg.textContent='前測 → 教學影片 → 後測 → 滿意度問卷';
-  else if(st===4)msg.textContent=`${last}・已完成全部訓練（新學員請點此開始）`;
+  if(!p||st===4)msg.textContent='前測 → 教學影片 → 後測 → 滿意度問卷';
   else msg.textContent=`${last}・下一步：${STEP_NAMES[st]}（點此繼續）`;
 }
 // ── 表2 預期目標值（可自行修改，只影響後台顯示，不影響任何資料）──
@@ -986,7 +987,7 @@ function goName(fresh){
   const last=lsGet('simmind_last')||'';const st=stageOf(getProg()[last]);
   if(!fresh&&last&&st>0&&st<4){document.getElementById('tname').value=last;selectType('post')}
   else{document.getElementById('tname').value='';selectType('pre')}
-  updNameStatus();
+  renderResume();updNameStatus();
   speak("歡迎進入臨床 OSCE AI 考核系統。請輸入您的姓名。");show('s-name');setTimeout(()=>document.getElementById('tname').focus(),600)}
 function selectType(t){
   testType=t;
@@ -1013,6 +1014,17 @@ function updNameStatus(){
   const b=document.getElementById('B_name');
   if(b)b.textContent=(testType==='post'&&st===1)?'確認，前往教學影片':'確認，進入考核情境';
 }
+// 這台裝置上「還沒做完」的學員，點一下就接續（避免打錯姓名或誤選前測）
+function renderResume(){
+  const el=document.getElementById('resume-list');if(!el)return;
+  const all=getProg();const list=Object.keys(all).filter(n=>{const s=stageOf(all[n]);return s>=1&&s<=2});
+  if(!list.length){el.style.display='none';el.innerHTML='';return}
+  el.style.display='block';
+  el.innerHTML='<div style="font-size:.62rem;color:rgba(255,255,255,.4);margin-bottom:.3rem">這台裝置尚未完成的學員（點選即可接續）：</div><div style="display:flex;flex-wrap:wrap;gap:.35rem">'+
+    list.map(n=>`<button class="wbtn rsm" data-n="${esc2(n)}">${esc2(n)}・下一步 ${STEP_NAMES[stageOf(all[n])]}</button>`).join('')+'</div>';
+  el.querySelectorAll('.rsm').forEach(b=>b.addEventListener('click',()=>{document.getElementById('tname').value=b.dataset.n;selectType('post');updNameStatus();goPostByName(b.dataset.n)}));
+}
+let preWarn='';
 function nameErr(msg){const e=document.getElementById('name-err');e.textContent=msg;e.style.display='block'}
 function goPatient(){
   name=document.getElementById('tname').value.trim()||'學員';
@@ -1024,6 +1036,8 @@ function goPatient(){
   // 驗證
   // v12：後測只需姓名，並需完成前測與教學影片
   if(testType==='post'){goPostByName(document.getElementById('tname').value.trim());return}
+  if(testType==='pre'){const st=stageOf(getProg()[name]);
+    if(st>=1&&st<=2&&preWarn!==name){preWarn=name;nameErr(`「${name}」已完成前測，請改選「後測」接續。若確定要重做前測，請再按一次確認。`);return}}
   if(!name||name==='學員'||!seniority||!deptSel||(deptSel==='other'&&!deptOther)){
     nameErr('請填寫姓名並選擇年資、科別');
     return;
