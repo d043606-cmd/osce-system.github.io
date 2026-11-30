@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%23000'/><text y='72' x='50' text-anchor='middle' font-size='65' fill='%2300f2ff'>✚</text></svg>">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>OSCE AI 臨床考核系統</title>
+<title>臨境 SimMind－OSCE前導 AI 情境評量系統</title>
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Noto+Sans+TC:wght@300;400;700;900&display=swap" rel="stylesheet">
 <style>
 *,*::before,*::after{box-sizing:border-box;-webkit-tap-highlight-color:transparent;margin:0;padding:0}
@@ -294,7 +294,7 @@ textarea:focus{border-color:var(--c)}
 <div id="hud">
   <div style="display:flex;align-items:center;gap:.5rem">
     <div class="hring" id="snum">01</div>
-    <div><div class="lbl">OSCE AI</div>
+    <div><div class="lbl">OSCE前導 AI 情境評量</div>
     <div id="stitle" style="font-size:.72rem;font-weight:700;font-style:italic;max-width:42vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">—</div></div>
   </div>
   <div style="display:flex;align-items:center;gap:.58rem">
@@ -312,7 +312,7 @@ textarea:focus{border-color:var(--c)}
   <div class="fi home">
     <div class="lbl" style="display:block;text-align:center">CLINICAL SIMULATION v12.0</div>
     <div class="logo" style="font-size:clamp(2rem,9vw,3.2rem);text-align:center">臨境 <span style="color:var(--c)">SimMind</span></div>
-    <p class="home-sub">靜脈採血 OSCE AI 互動教案</p>
+    <p class="home-sub">靜脈採血 OSCE前導 AI 情境評量系統</p>
 
     <button id="B_start" class="hcard main">
       <div class="hrow">
@@ -449,7 +449,7 @@ textarea:focus{border-color:var(--c)}
       <div style="background:rgba(255,255,255,.04);padding:.52rem .72rem;border-radius:.48rem">
         曾於技能教室練習，今日將在臨床教師引導下執行血液培養採檢。</div>
     </div>
-    <button id="B_trainee" class="gb gb-p" style="margin-top:.72rem">準備就緒，進入 OSCE 考核 →</button>
+    <button id="B_trainee" class="gb gb-p" style="margin-top:.72rem">準備就緒，進入 OSCE前導 AI 情境評量 →</button>
   </div>
 </div>
 
@@ -909,7 +909,7 @@ async function generateAIAdvice(){
   const wrongDetails=wrongQs.map(q=>`- ${q.title}（技能面向：${q.skill}）：${q.correctExplain}`).join('\n');
   const prompt=`你是一位資深臨床護理教育者，專長靜脈採血技術教學。
 
-護理師「${name}」剛完成靜脈採血OSCE考核，得分${score*10}/100分，答對${score}/10題。
+護理師「${name}」剛完成靜脈採血 OSCE前導 AI 情境評量，得分${score*10}/100分，答對${score}/10題。
 
 以下是答錯的題目與正確解析：
 ${wrongDetails}
@@ -988,7 +988,7 @@ function goName(fresh){
   if(!fresh&&last&&st>0&&st<4){document.getElementById('tname').value=last;selectType('post')}
   else{document.getElementById('tname').value='';selectType('pre')}
   renderResume();updNameStatus();
-  speak("歡迎進入臨床 OSCE AI 考核系統。請輸入您的姓名。");show('s-name');setTimeout(()=>document.getElementById('tname').focus(),600)}
+  speak("歡迎進入臨境 SimMind，OSCE前導 AI 情境評量系統。請輸入您的姓名。");show('s-name');setTimeout(()=>document.getElementById('tname').focus(),600)}
 function selectType(t){
   testType=t;
   document.querySelectorAll('.test-type-btn').forEach(b=>{
@@ -1291,7 +1291,7 @@ function submitSurvey(btnArg){
       document.getElementById('done-title').textContent='成績已儲存';
       document.getElementById('dmsg').textContent=`${name} — 練習成績${where}`;
     }
-    speak(`數據儲存完成。感謝${name}參與臨床 OSCE AI 考核。祝您有美好的一天。`);
+    speak(`數據儲存完成。感謝${name}參與 OSCE前導 AI 情境評量。祝您有美好的一天。`);
     show('s-done');
   };
   if(!APPS_URL||APPS_URL.includes('YOUR')){fin(false);return}
