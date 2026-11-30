@@ -1214,6 +1214,9 @@ function finishOSCE(){
   document.getElementById('rsub').textContent=`${name} — 答對 ${score}/10 題（${total}分）\n${sub}`;
   speak(`考核結束。${name}，您共答對${score}題，得${total}分。${title}`);
   resultEnterTime=Date.now();
+  recTs=nowTs();
+  // v12.1：後測／練習一出成績就先存檔（問卷送出後再補上滿意度，同一列更新）
+  if(testType!=='pre')quickSave();
   document.getElementById('B_survey').textContent=testType==='pre'?'儲存前測成績，下一步：教學影片 →':'填寫滿意度問卷 →';
   document.getElementById('B_survey').disabled=false;
   show('s-result');
@@ -1222,14 +1225,23 @@ function finishOSCE(){
 }
 
 function rate(btn){const g=btn.dataset.g;rats[g]=btn.dataset.v;document.querySelectorAll(`.rbtn[data-g="${g}"]`).forEach(b=>b.classList.remove('on'));btn.classList.add('on')}
+let recTs='';
+function nowTs(){const now=new Date();return `${now.getFullYear()}/${String(now.getMonth()+1).padStart(2,'0')}/${String(now.getDate()).padStart(2,'0')} ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`}
+function quickSave(){
+  if(!APPS_URL||APPS_URL.includes('YOUR'))return;
+  const total=score*10;
+  const payload={timestamp:recTs,name,seniority,dept,testType,score:`${total}/100`,duration:dur,qResults:qr,
+    s1:'',s2:'',s3:'',s4:'',s5:'',s6:'',s7:'',s8:'',aiReadSec:0,wish:'',comment:''};
+  fetch(APPS_URL,{method:'POST',mode:'no-cors',body:new Blob([JSON.stringify(payload)],{type:'text/plain'})}).catch(()=>{});
+  if(testType==='post')setProg(name,{postAt:Date.now(),postScore:total});
+}
 function onResultNext(){
   if(testType==='pre'){const b=document.getElementById('B_survey');b.disabled=true;b.textContent='上傳至 Google 試算表中…';submitSurvey(b)}
   else goSurvey();
 }
 function submitSurvey(btnArg){
   const btn=btnArg instanceof HTMLElement?btnArg:document.getElementById('B_submit');btn.disabled=true;btn.textContent='上傳至 Google 試算表中…';
-  const now=new Date();
-  const ts=`${now.getFullYear()}/${String(now.getMonth()+1).padStart(2,'0')}/${String(now.getDate()).padStart(2,'0')} ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+  const ts=recTs||nowTs();
   const total=score*10;
   const wish=Array.from(document.querySelectorAll('.wbtn.on')).map(b=>b.dataset.w).join('、');
   const comment=document.getElementById('s10').value.trim();
