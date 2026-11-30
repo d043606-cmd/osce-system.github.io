@@ -59,7 +59,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:#000;font-family:"No
 #pg{height:100%;width:0;background:linear-gradient(90deg,#0af,var(--c));box-shadow:0 0 8px var(--c);transition:width .04s linear}
 .scr{position:absolute;inset:0;z-index:10}
 .hidden{display:none!important}
-#s-boot{z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;
+#s-boot{z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow-y:auto;
   padding:2rem;text-align:center;background:radial-gradient(ellipse at 50% 40%,#001020 0%,#000 70%)}
 .logo{font-family:"Orbitron",sans-serif;font-size:clamp(2.5rem,10vw,4.5rem);font-weight:900;font-style:italic;line-height:1}
 #s-name{z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;
@@ -251,6 +251,32 @@ textarea:focus{border-color:var(--c)}
 .pwerr{color:var(--red);font-size:.7rem;margin-bottom:.6rem;display:none}
 .fi{animation:fi .4s cubic-bezier(.16,1,.3,1) both}
 @keyframes fi{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── v12 新增：首頁三入口／流程步驟／教學影片／教師問卷 ── */
+.home{width:100%;max-width:360px;display:flex;flex-direction:column;align-items:stretch;gap:.7rem}
+.home-sub{color:rgba(255,255,255,.45);font-size:.78rem;margin:-.1rem 0 .6rem;text-align:center}
+.hcard{display:block;width:100%;text-align:left;background:rgba(0,15,35,.82);border:1px solid rgba(0,242,255,.18);border-radius:1rem;padding:.85rem .9rem;color:#fff;font-family:'Noto Sans TC',sans-serif;cursor:pointer;transition:transform .15s}
+.hcard:active{transform:scale(.98)}
+.hcard.main{border:1.5px solid var(--c);box-shadow:0 0 18px rgba(0,242,255,.12)}
+.hrow{display:flex;align-items:center;gap:.75rem}
+.hic{width:44px;height:44px;border-radius:.8rem;display:flex;align-items:center;justify-content:center;font-size:1.3rem;background:rgba(0,242,255,.1);flex-shrink:0}
+.ht{font-size:1rem;font-weight:900}
+.hs{font-size:.68rem;color:rgba(255,255,255,.5);margin-top:.1rem;line-height:1.45}
+.harr{font-size:1.3rem;color:rgba(255,255,255,.35)}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.3rem;margin-top:.7rem}
+.stp{font-size:.6rem;text-align:center;padding:.42rem .15rem;border-radius:.5rem;background:rgba(255,255,255,.05);color:rgba(255,255,255,.4);line-height:1.3}
+.stp.done{background:rgba(57,255,20,.1);color:#39ff14}
+.stp.now{outline:1.5px solid var(--c);color:var(--c);background:rgba(0,242,255,.08)}
+.stp.lock{color:rgba(252,211,77,.7)}
+.vwrap{width:100%;max-width:420px;border-radius:.8rem;overflow:hidden;background:#000;border:1px solid rgba(0,242,255,.25);position:relative}
+.vwrap video{display:block;width:100%;aspect-ratio:16/9;background:#000}
+.vbar{height:6px;background:rgba(255,255,255,.1);border-radius:3px;overflow:hidden;margin-top:.55rem}
+.vbar i{display:block;height:100%;width:0;background:var(--c);transition:width .3s}
+.vmeta{display:flex;justify-content:space-between;font-size:.62rem;color:rgba(255,255,255,.45);margin-top:.3rem}
+.trole{display:grid;grid-template-columns:1fr 1fr;gap:.4rem;margin-top:.3rem}
+.trole button{padding:.55rem .3rem;border-radius:.6rem;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.05);color:rgba(255,255,255,.7);font-size:.74rem;font-family:'Noto Sans TC',sans-serif;cursor:pointer}
+.trole button.on{border-color:var(--c);background:rgba(0,242,255,.14);color:var(--c);font-weight:700}
+.serr{color:var(--red);font-size:.72rem;min-height:1em;text-align:center}
 </style>
 </head>
 <body>
@@ -281,17 +307,39 @@ textarea:focus{border-color:var(--c)}
   </div>
 </div>
 
-<!-- BOOT -->
+<!-- HOME（v12：三入口）-->
 <div id="s-boot" class="scr">
-  <div class="fi">
-    <div class="logo">OSCE <span style="color:var(--c)">AI</span></div>
-    <div class="lbl" style="display:block;margin:.38rem 0 1.8rem">CLINICAL SIMULATION v11.0</div>
-    <p style="color:rgba(255,255,255,.3);font-size:.76rem;margin-bottom:1.8rem"></p>
-    <button id="B_start" class="gb gb-c" style="max-width:280px;border-radius:9999px;background:transparent;border:1.5px solid var(--c);color:var(--c)">開始臨床 OSCE 考核程序</button>
-    <div style="margin-top:1.2rem">
-      <button id="B_admin" style="background:none;border:none;color:rgba(255,255,255,.25);font-size:.65rem;cursor:pointer;font-family:'Noto Sans TC',sans-serif;padding:.3rem .6rem;text-decoration:underline">🔒 管理者儀表板</button>
-    </div>
-    <div style="margin-top:.8rem;display:flex;align-items:center;gap:.4rem;justify-content:center">
+  <div class="fi home">
+    <div class="lbl" style="display:block;text-align:center">CLINICAL SIMULATION v12.0</div>
+    <div class="logo" style="font-size:clamp(2rem,9vw,3.2rem);text-align:center">臨境 <span style="color:var(--c)">SimMind</span></div>
+    <p class="home-sub">靜脈採血 OSCE AI 互動教案</p>
+
+    <button id="B_start" class="hcard main">
+      <div class="hrow">
+        <div class="hic">🎓</div>
+        <div style="flex:1"><div class="ht">我是學員</div><div class="hs" id="stu-status">前測 → 教學影片 → 後測 → 滿意度問卷</div></div>
+        <div class="harr">›</div>
+      </div>
+      <div class="steps" id="stu-steps"></div>
+    </button>
+
+    <button id="B_teacher" class="hcard">
+      <div class="hrow">
+        <div class="hic" style="background:rgba(167,139,250,.14)">🩺</div>
+        <div style="flex:1"><div class="ht">我是臨床教師</div><div class="hs">教師回饋問卷 11 題・約 3 分鐘</div></div>
+        <div class="harr">›</div>
+      </div>
+    </button>
+
+    <button id="B_admin" class="hcard">
+      <div class="hrow">
+        <div class="hic" style="background:rgba(255,255,255,.06)">📊</div>
+        <div style="flex:1"><div class="ht">管理者</div><div class="hs">成績與問卷儀表板（需密碼）</div></div>
+        <div class="harr">🔒</div>
+      </div>
+    </button>
+
+    <div style="margin-top:.3rem;display:flex;justify-content:center">
       <div style="background:rgba(167,139,250,.12);border:1px solid rgba(167,139,250,.3);border-radius:9999px;padding:.25rem .75rem;display:flex;align-items:center;gap:.35rem">
         <span style="font-size:.7rem">✦</span>
         <span style="font-size:.62rem;color:var(--purple)">AI 個人化學習建議 已啟用</span>
@@ -309,7 +357,7 @@ textarea:focus{border-color:var(--c)}
 
     <input id="tname" class="txin" type="text" placeholder="護理師姓名（例：王小明）" maxlength="20" autocomplete="off" style="margin-bottom:.65rem">
 
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:.5rem;margin-bottom:.65rem">
+    <div id="pre-fields" style="display:grid;grid-template-columns:1fr 1fr;gap:.5rem;margin-bottom:.65rem">
       <div>
         <div style="font-size:.62rem;color:rgba(255,255,255,.38);margin-bottom:.28rem;letter-spacing:.05em">到職年資</div>
         <select id="t_seniority" style="width:100%;background:rgba(255,255,255,.06);border:1px solid rgba(0,242,255,.25);border-radius:.75rem;padding:.65rem .75rem;color:#fff;font-size:.82rem;font-family:'Noto Sans TC',sans-serif;outline:none;-webkit-appearance:none;cursor:pointer">
@@ -353,9 +401,11 @@ textarea:focus{border-color:var(--c)}
       </div>
     </div>
 
+    <div id="post-note" style="display:none;font-size:.7rem;color:rgba(255,255,255,.5);margin:-.2rem 0 .65rem;line-height:1.5">後測只需填姓名，年資與科別會自動帶入前測資料。</div>
     <div id="name-err" style="color:var(--red);font-size:.72rem;margin-bottom:.4rem;display:none">請填寫姓名並選擇年資、科別</div>
     <div id="lock-msg" style="display:none;background:rgba(245,158,11,.1);border:1px solid rgba(245,158,11,.35);border-radius:.6rem;padding:.55rem .75rem;margin-bottom:.5rem;font-size:.72rem;color:#fcd34d;line-height:1.55"></div>
     <button id="B_name" class="gb gb-c" style="max-width:300px">確認，進入考核情境</button>
+    <button id="B_name_home" class="gb gb-d" style="max-width:300px;margin-top:.45rem">← 回首頁</button>
   </div>
 </div>
 
@@ -466,8 +516,8 @@ textarea:focus{border-color:var(--c)}
       <div style="display:flex;gap:.4rem;justify-content:center"><button class="rbtn" data-g="1" data-v="1">1</button><button class="rbtn" data-g="1" data-v="2">2</button><button class="rbtn" data-g="1" data-v="3">3</button><button class="rbtn" data-g="1" data-v="4">4</button><button class="rbtn" data-g="1" data-v="5">5</button></div>
     </div>
     <div class="sqi">
-      <p style="font-size:.8rem;font-weight:500;font-style:italic;margin-bottom:.28rem">2. AI 語音指令是否有效提升考核壓力感？</p>
-      <div style="display:flex;justify-content:space-between;font-size:.58rem;color:rgba(255,255,255,.28);margin-bottom:.22rem"><span>完全無效</span><span>非常有效</span></div>
+      <p style="font-size:.8rem;font-weight:500;font-style:italic;margin-bottom:.28rem">2. AI 語音指令讓我感受到接近正式考試的臨場壓力。</p>
+      <div style="display:flex;justify-content:space-between;font-size:.58rem;color:rgba(255,255,255,.28);margin-bottom:.22rem"><span>非常不同意</span><span>非常同意</span></div>
       <div style="display:flex;gap:.4rem;justify-content:center"><button class="rbtn" data-g="2" data-v="1">1</button><button class="rbtn" data-g="2" data-v="2">2</button><button class="rbtn" data-g="2" data-v="3">3</button><button class="rbtn" data-g="2" data-v="4">4</button><button class="rbtn" data-g="2" data-v="5">5</button></div>
     </div>
     <div class="sqi">
@@ -522,16 +572,137 @@ textarea:focus{border-color:var(--c)}
   </div>
 </div>
 
+<!-- STEP（v12：每一步完成）-->
+<div id="s-step" class="scr hidden fp ctr">
+  <div class="fi" style="width:100%;max-width:340px">
+    <div style="width:64px;height:64px;border-radius:50%;border:2px solid var(--c);display:flex;align-items:center;justify-content:center;margin:0 auto .8rem;box-shadow:0 0 22px rgba(0,242,255,.2)">
+      <svg width="28" height="28" fill="none" stroke="#00f2ff" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+    </div>
+    <h2 id="step-title" style="font-size:1.3rem;font-weight:900;font-style:italic;margin-bottom:.25rem"></h2>
+    <p id="step-msg" style="color:rgba(255,255,255,.5);font-size:.74rem;margin-bottom:.4rem;line-height:1.6"></p>
+    <div class="steps" id="step-steps" style="margin-bottom:1rem"></div>
+    <button id="B_step_next" class="gb gb-c"></button>
+    <button id="B_step_home" class="gb gb-d" style="margin-top:.45rem">回首頁，稍後再做</button>
+  </div>
+</div>
+
+<!-- VIDEO（v12：教學影片）-->
+<div id="s-video" class="scr hidden fp">
+  <div class="fi" style="width:100%;max-width:420px;display:flex;flex-direction:column;gap:.7rem">
+    <div style="text-align:center">
+      <div class="lbl" style="display:block;margin-bottom:.25rem">Teaching Video</div>
+      <h2 style="font-size:1.18rem;font-weight:900;font-style:italic;color:var(--c)">靜脈抽血標準操作示範</h2>
+      <p id="vid-who" style="color:rgba(255,255,255,.45);font-size:.7rem;margin-top:.2rem"></p>
+    </div>
+    <div class="steps" id="vid-steps"></div>
+    <div class="vwrap"><video id="tvid" playsinline preload="metadata"></video></div>
+    <div>
+      <div class="vbar"><i id="vid-bar"></i></div>
+      <div class="vmeta"><span id="vid-pct">觀看進度 0%</span><span>需看完 95% 才能進行後測・不可快轉</span></div>
+    </div>
+    <div style="display:flex;gap:.45rem">
+      <button id="B_vid_play" class="gb gb-g" style="flex:2">▶ 播放</button>
+      <button id="B_vid_back" class="gb gb-d" style="flex:1">⟲ 倒退 10 秒</button>
+    </div>
+    <div id="vid-err" class="serr"></div>
+    <button id="B_vid_done" class="gb gb-c" disabled style="opacity:.45">🔒 看完影片才能進入後測</button>
+    <button id="B_vid_home" class="gb gb-d">回首頁，稍後再看</button>
+  </div>
+</div>
+
+<!-- TEACHER（v12：教師回饋問卷）-->
+<div id="s-teacher" class="scr hidden fp">
+  <div class="sq">
+    <div style="text-align:center;margin-bottom:.25rem">
+      <div class="lbl" style="display:block;margin-bottom:.22rem">Instructor Feedback</div>
+      <h2 style="font-size:1.18rem;font-weight:900;font-style:italic;color:var(--purple);margin-bottom:.16rem">臨床教師回饋問卷</h2>
+      <p style="color:rgba(255,255,255,.4);font-size:.68rem">限帶領學員使用本系統的臨床教師填寫・第 1–10 題依同意程度作答</p>
+    </div>
+    <div class="sqi">
+      <p style="font-size:.8rem;font-weight:500;margin-bottom:.2rem">教學角色</p>
+      <div class="trole" id="t-role">
+        <button data-r="臨床教師／教學護理師">臨床教師／教學護理師</button><button data-r="護理長">護理長</button>
+        <button data-r="實習指導老師">實習指導老師</button><button data-r="其他">其他</button>
+      </div>
+    </div>
+    <div class="sqi">
+      <p style="font-size:.8rem;font-weight:500;margin-bottom:.2rem">臨床教學年資</p>
+      <div class="trole" id="t-years">
+        <button data-y="未滿1年">未滿 1 年</button><button data-y="1-3年">1–3 年</button>
+        <button data-y="4-10年">4–10 年</button><button data-y="10年以上">超過 10 年</button>
+      </div>
+    </div>
+    <div class="sqi">
+      <p style="font-size:.8rem;font-weight:500;font-style:italic;margin-bottom:.28rem">1. 教案內容符合靜脈抽血的標準作業規範，情境貼近實際臨床。</p>
+      <div style="display:flex;justify-content:space-between;font-size:.58rem;color:rgba(255,255,255,.28);margin-bottom:.22rem"><span>非常不同意</span><span>非常同意</span></div>
+      <div style="display:flex;gap:.4rem;justify-content:center"><button class="rbtn tbtn5" data-t="1" data-v="1">1</button><button class="rbtn tbtn5" data-t="1" data-v="2">2</button><button class="rbtn tbtn5" data-t="1" data-v="3">3</button><button class="rbtn tbtn5" data-t="1" data-v="4">4</button><button class="rbtn tbtn5" data-t="1" data-v="5">5</button></div>
+    </div>
+    <div class="sqi">
+      <p style="font-size:.8rem;font-weight:500;font-style:italic;margin-bottom:.28rem">2. 教學影片的示範步驟正確、清楚，可作為標準操作示範。</p>
+      <div style="display:flex;justify-content:space-between;font-size:.58rem;color:rgba(255,255,255,.28);margin-bottom:.22rem"><span>非常不同意</span><span>非常同意</span></div>
+      <div style="display:flex;gap:.4rem;justify-content:center"><button class="rbtn tbtn5" data-t="2" data-v="1">1</button><button class="rbtn tbtn5" data-t="2" data-v="2">2</button><button class="rbtn tbtn5" data-t="2" data-v="3">3</button><button class="rbtn tbtn5" data-t="2" data-v="4">4</button><button class="rbtn tbtn5" data-t="2" data-v="5">5</button></div>
+    </div>
+    <div class="sqi">
+      <p style="font-size:.8rem;font-weight:500;font-style:italic;margin-bottom:.28rem">3. 「前測 → 教學影片 → 後測」的流程有助於我掌握學員學習前後的變化。</p>
+      <div style="display:flex;justify-content:space-between;font-size:.58rem;color:rgba(255,255,255,.28);margin-bottom:.22rem"><span>非常不同意</span><span>非常同意</span></div>
+      <div style="display:flex;gap:.4rem;justify-content:center"><button class="rbtn tbtn5" data-t="3" data-v="1">1</button><button class="rbtn tbtn5" data-t="3" data-v="2">2</button><button class="rbtn tbtn5" data-t="3" data-v="3">3</button><button class="rbtn tbtn5" data-t="3" data-v="4">4</button><button class="rbtn tbtn5" data-t="3" data-v="5">5</button></div>
+    </div>
+    <div class="sqi">
+      <p style="font-size:.8rem;font-weight:500;font-style:italic;margin-bottom:.28rem">4. AI 回饋能正確指出學員的操作盲點。</p>
+      <div style="display:flex;justify-content:space-between;font-size:.58rem;color:rgba(255,255,255,.28);margin-bottom:.22rem"><span>非常不同意</span><span>非常同意</span></div>
+      <div style="display:flex;gap:.4rem;justify-content:center"><button class="rbtn tbtn5" data-t="4" data-v="1">1</button><button class="rbtn tbtn5" data-t="4" data-v="2">2</button><button class="rbtn tbtn5" data-t="4" data-v="3">3</button><button class="rbtn tbtn5" data-t="4" data-v="4">4</button><button class="rbtn tbtn5" data-t="4" data-v="5">5</button></div>
+    </div>
+    <div class="sqi">
+      <p style="font-size:.8rem;font-weight:500;font-style:italic;margin-bottom:.28rem">5. 本系統能協助學員在正式 OSCE 考核前做好準備。</p>
+      <div style="display:flex;justify-content:space-between;font-size:.58rem;color:rgba(255,255,255,.28);margin-bottom:.22rem"><span>非常不同意</span><span>非常同意</span></div>
+      <div style="display:flex;gap:.4rem;justify-content:center"><button class="rbtn tbtn5" data-t="5" data-v="1">1</button><button class="rbtn tbtn5" data-t="5" data-v="2">2</button><button class="rbtn tbtn5" data-t="5" data-v="3">3</button><button class="rbtn tbtn5" data-t="5" data-v="4">4</button><button class="rbtn tbtn5" data-t="5" data-v="5">5</button></div>
+    </div>
+    <div class="sqi">
+      <p style="font-size:.8rem;font-weight:500;font-style:italic;margin-bottom:.28rem">6. 管理者儀表板與題目分析，幫助我找出需要加強的教學重點。</p>
+      <div style="display:flex;justify-content:space-between;font-size:.58rem;color:rgba(255,255,255,.28);margin-bottom:.22rem"><span>非常不同意</span><span>非常同意</span></div>
+      <div style="display:flex;gap:.4rem;justify-content:center"><button class="rbtn tbtn5" data-t="6" data-v="1">1</button><button class="rbtn tbtn5" data-t="6" data-v="2">2</button><button class="rbtn tbtn5" data-t="6" data-v="3">3</button><button class="rbtn tbtn5" data-t="6" data-v="4">4</button><button class="rbtn tbtn5" data-t="6" data-v="5">5</button></div>
+    </div>
+    <div class="sqi">
+      <p style="font-size:.8rem;font-weight:500;font-style:italic;margin-bottom:.28rem">7. 本系統減少了我重複示範與說明的時間。</p>
+      <div style="display:flex;justify-content:space-between;font-size:.58rem;color:rgba(255,255,255,.28);margin-bottom:.22rem"><span>非常不同意</span><span>非常同意</span></div>
+      <div style="display:flex;gap:.4rem;justify-content:center"><button class="rbtn tbtn5" data-t="7" data-v="1">1</button><button class="rbtn tbtn5" data-t="7" data-v="2">2</button><button class="rbtn tbtn5" data-t="7" data-v="3">3</button><button class="rbtn tbtn5" data-t="7" data-v="4">4</button><button class="rbtn tbtn5" data-t="7" data-v="5">5</button></div>
+    </div>
+    <div class="sqi">
+      <p style="font-size:.8rem;font-weight:500;font-style:italic;margin-bottom:.28rem">8. 系統操作簡單，我不需要額外訓練就能帶學員使用。</p>
+      <div style="display:flex;justify-content:space-between;font-size:.58rem;color:rgba(255,255,255,.28);margin-bottom:.22rem"><span>非常不同意</span><span>非常同意</span></div>
+      <div style="display:flex;gap:.4rem;justify-content:center"><button class="rbtn tbtn5" data-t="8" data-v="1">1</button><button class="rbtn tbtn5" data-t="8" data-v="2">2</button><button class="rbtn tbtn5" data-t="8" data-v="3">3</button><button class="rbtn tbtn5" data-t="8" data-v="4">4</button><button class="rbtn tbtn5" data-t="8" data-v="5">5</button></div>
+    </div>
+    <div class="sqi">
+      <p style="font-size:.8rem;font-weight:500;font-style:italic;margin-bottom:.28rem">9. 我願意在日常臨床教學中持續使用本系統。</p>
+      <div style="display:flex;justify-content:space-between;font-size:.58rem;color:rgba(255,255,255,.28);margin-bottom:.22rem"><span>非常不同意</span><span>非常同意</span></div>
+      <div style="display:flex;gap:.4rem;justify-content:center"><button class="rbtn tbtn5" data-t="9" data-v="1">1</button><button class="rbtn tbtn5" data-t="9" data-v="2">2</button><button class="rbtn tbtn5" data-t="9" data-v="3">3</button><button class="rbtn tbtn5" data-t="9" data-v="4">4</button><button class="rbtn tbtn5" data-t="9" data-v="5">5</button></div>
+    </div>
+    <div class="sqi">
+      <p style="font-size:.8rem;font-weight:500;font-style:italic;margin-bottom:.28rem">10. 整體而言，我對臨境 SimMind 作為教學工具感到滿意。</p>
+      <div style="display:flex;justify-content:space-between;font-size:.58rem;color:rgba(255,255,255,.28);margin-bottom:.22rem"><span>非常不同意</span><span>非常同意</span></div>
+      <div style="display:flex;gap:.4rem;justify-content:center"><button class="rbtn tbtn5" data-t="10" data-v="1">1</button><button class="rbtn tbtn5" data-t="10" data-v="2">2</button><button class="rbtn tbtn5" data-t="10" data-v="3">3</button><button class="rbtn tbtn5" data-t="10" data-v="4">4</button><button class="rbtn tbtn5" data-t="10" data-v="5">5</button></div>
+    </div>
+    <div class="sqi">
+      <p style="font-size:.8rem;font-weight:500;font-style:italic;margin-bottom:.28rem">11. 您對本系統的建議，或希望下一個 AI 教案發展哪項護理技術？</p>
+      <textarea id="t11" rows="3" placeholder="請輸入您的建議..."></textarea>
+    </div>
+    <div id="t-err" class="serr"></div>
+    <button id="B_t_submit" class="gb gb-c">送出教師問卷</button>
+    <button id="B_t_home" class="gb gb-d">← 回首頁</button>
+    <div style="height:1rem"></div>
+  </div>
+</div>
+
 <!-- DONE -->
 <div id="s-done" class="scr hidden fp ctr">
   <div class="fi" style="max-width:275px">
     <div style="width:70px;height:70px;border-radius:50%;border:2px solid var(--c);display:flex;align-items:center;justify-content:center;margin:0 auto .85rem;box-shadow:0 0 22px rgba(0,242,255,.2)">
       <svg width="30" height="30" fill="none" stroke="#00f2ff" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
     </div>
-    <h2 style="font-size:1.38rem;font-weight:900;font-style:italic;margin-bottom:.2rem">成績已儲存</h2>
+    <h2 id="done-title" style="font-size:1.38rem;font-weight:900;font-style:italic;margin-bottom:.2rem">成績已儲存</h2>
     <div class="lbl" style="display:block;margin-bottom:.38rem">DATA ARCHIVED</div>
     <p id="dmsg" style="color:rgba(255,255,255,.3);font-size:.7rem;margin-bottom:1.1rem;line-height:1.58"></p>
-    <button id="B_restart_done" class="gb gb-c">重新開始考核</button>
+    <button id="B_restart_done" class="gb gb-c">回首頁</button>
   </div>
 </div>
 
@@ -562,6 +733,7 @@ textarea:focus{border-color:var(--c)}
     <button class="tbtn" data-tab="pp">前後測</button>
     <button class="tbtn" data-tab="qs">題目分析</button>
     <button class="tbtn" data-tab="st">滿意度</button>
+    <button class="tbtn" data-tab="tc">教師</button>
     <button class="tbtn" data-tab="rc">歷史</button>
   </div>
   <div id="di">
@@ -569,6 +741,7 @@ textarea:focus{border-color:var(--c)}
     <div id="t-qs" class="tp"></div>
     <div id="t-st" class="tp"></div>
     <div id="t-pp" class="tp"></div>
+    <div id="t-tc" class="tp"></div>
     <div id="t-rc" class="tp"></div>
   </div>
 </div>
@@ -656,7 +829,25 @@ let curQ=0,score=0,name='',msel=[],pbt=null,rats={},qr=Array(10).fill(null),t0=n
 let seniority='',dept='',testType='pre',resultEnterTime=0;
 const syn=window.speechSynthesis;
 const DB='osce_ai_v11';
-const LOCK_MS=900000; // 15分鐘時間鎖（毫秒）
+const LOCK_MS=900000; // （v11 舊版時間鎖，v12 改為「看完教學影片」才開放後測）
+const VIDEO_SRC='teaching-video.mp4'; // 與 index.html 放在同一個資料夾
+const PROG_KEY='simmind_prog_v12';
+let adminPw='';
+// ── v12 學員進度（存在本機）：{姓名:{sen,dept,preAt,preScore,vidMax,videoAt,postAt,postScore}} ──
+function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function getProg(){try{return JSON.parse(localStorage.getItem(PROG_KEY)||'{}')}catch{return{}}}
+function setProg(nm,patch){const all=getProg();const k=String(nm||'').trim();if(!k)return{};all[k]=Object.assign(all[k]||{},patch);try{localStorage.setItem(PROG_KEY,JSON.stringify(all));localStorage.setItem('simmind_last',k)}catch(e){}return all[k]}
+function stageOf(p){if(!p||!p.preAt)return 0;if(!p.videoAt)return 1;if(!p.postAt)return 2;return 4}
+const STEP_NAMES=['前測','教學影片','後測','滿意度'];
+function renderSteps(el,stage){if(!el)return;el.innerHTML=STEP_NAMES.map((n,i)=>{const c=i<stage||stage===4?'done':i===stage?'now':'lock';return `<div class="stp ${c}">${c==='done'?'✓ ':c==='lock'?'🔒 ':''}${n}</div>`}).join('')}
+function renderHome(){
+  const last=lsGet('simmind_last')||'';const p=getProg()[last];const st=stageOf(p);
+  renderSteps(document.getElementById('stu-steps'),p?st:0);
+  const msg=document.getElementById('stu-status');
+  if(!p)msg.textContent='前測 → 教學影片 → 後測 → 滿意度問卷';
+  else if(st===4)msg.textContent=`${last}・已完成全部訓練（新學員請點此開始）`;
+  else msg.textContent=`${last}・下一步：${STEP_NAMES[st]}（點此繼續）`;
+}
 // ── 表2 預期目標值（可自行修改，只影響後台顯示，不影響任何資料）──
 const GOALS={
   gain:10,        // 後測平均較前測進步 ≥ 10 分
@@ -782,7 +973,36 @@ ${wrongDetails}
   }
 }
 
-function goName(){speak("歡迎進入臨床 OSCE AI 考核系統。請輸入您的姓名。");show('s-name');setTimeout(()=>document.getElementById('tname').focus(),600)}
+function goName(){
+  const last=lsGet('simmind_last')||'';const st=stageOf(getProg()[last]);
+  if(last&&st>0&&st<4){document.getElementById('tname').value=last;selectType('post')}
+  else{document.getElementById('tname').value='';selectType('pre')}
+  updNameStatus();
+  speak("歡迎進入臨床 OSCE AI 考核系統。請輸入您的姓名。");show('s-name');setTimeout(()=>document.getElementById('tname').focus(),600)}
+function selectType(t){
+  testType=t;
+  document.querySelectorAll('.test-type-btn').forEach(b=>{
+    const active=b.dataset.type===t;
+    b.style.borderColor=active?'rgba(0,242,255,.5)':'rgba(255,255,255,.15)';
+    b.style.background =active?'rgba(0,242,255,.12)':'rgba(255,255,255,.05)';
+    b.style.color      =active?'var(--c)':'rgba(255,255,255,.55)';
+    b.classList.toggle('active',active);
+  });
+  const post=t==='post';
+  document.getElementById('pre-fields').style.display=post?'none':'grid';
+  document.getElementById('post-note').style.display=post?'block':'none';
+  document.getElementById('name-err').style.display='none';
+}
+function updNameStatus(){
+  const nm=document.getElementById('tname').value.trim(),box=document.getElementById('lock-msg');
+  const p=getProg()[nm];
+  if(!nm||!p){box.style.display='none';return}
+  const st=stageOf(p),ok=s=>s?'✓':'未完成';
+  box.style.display='block';
+  box.innerHTML=st===4?`✅ <strong>${esc2(nm)}</strong> 已完成全部訓練（前測 ${p.preScore??'—'} 分 → 後測 ${p.postScore??'—'} 分）。`
+    :`📋 <strong>${esc2(nm)}</strong>：前測 ${ok(p.preAt)}・教學影片 ${ok(p.videoAt)}・後測 ${ok(p.postAt)}<br>下一步：<strong>${STEP_NAMES[st]}</strong>${st>=1?'（請選「後測」，只需填姓名）':''}`;
+}
+function nameErr(msg){const e=document.getElementById('name-err');e.textContent=msg;e.style.display='block'}
 function goPatient(){
   name=document.getElementById('tname').value.trim()||'學員';
   seniority=document.getElementById('t_seniority').value;
@@ -791,17 +1011,77 @@ function goPatient(){
   dept = deptSel==='other' ? (deptOther||'其他') : deptSel;
   // testType 已由按鈕設定
   // 驗證
-  // 時間鎖：後測鎖定中不可進入
-  if(testType==='post' && isPostLocked(name)){
-    document.getElementById('lock-msg').style.display='block';
-    document.getElementById('lock-msg').innerHTML=`🔒 後測尚未開放，請等待 <strong>${formatRemain(name)}</strong> 後再進行後測。`;
-    return;
-  }
+  // v12：後測只需姓名，並需完成前測與教學影片
+  if(testType==='post'){goPostByName(document.getElementById('tname').value.trim());return}
   if(!name||name==='學員'||!seniority||!deptSel||(deptSel==='other'&&!deptOther)){
-    document.getElementById('name-err').style.display='block';
+    nameErr('請填寫姓名並選擇年資、科別');
     return;
   }
+  enterPatient()}
+function enterPatient(){
   document.getElementById('name-err').style.display='none';document.getElementById('nav-img').src=IMGS.nainai;setBg(IMGS.nainai);show('s-patient');speak("情境說明。劉奶奶，七十九歲，有泌尿道感染及糖尿病史，因發高燒入院，醫師建議立即進行血液培養採檢。")}
+// 後測：依姓名找前測紀錄（本機 → 雲端），帶入年資科別；未看完影片先看影片
+async function findCloudPre(nm){
+  try{
+    const ctl=new AbortController();const tm=setTimeout(()=>ctl.abort(),12000);
+    const r=await fetch(APPS_URL+'?action=getData',{signal:ctl.signal});clearTimeout(tm);
+    const d=await r.json();if(!d||!Array.isArray(d.data))return null;
+    const pres=d.data.filter(x=>String(x.name||'').trim()===nm&&normType(x.testType)==='pre');
+    pres.sort((a,b)=>(parseTs(b.ts||b.timestamp)||0)-(parseTs(a.ts||a.timestamp)||0));
+    return pres[0]||null;
+  }catch(e){return null}
+}
+async function goPostByName(nm){
+  if(!nm){nameErr('請填寫姓名');return}
+  let p=getProg()[nm];
+  if(!p||!p.preAt){
+    nameErr('查詢前測紀錄中…');
+    const rec=await findCloudPre(nm);
+    if(!rec){nameErr(`查無「${nm}」的前測紀錄，請先選「前測」完成前測。`);return}
+    p=setProg(nm,{sen:rec.seniority||'',dept:rec.dept||'',preAt:Date.now(),preScore:gScore(rec)});
+  }
+  document.getElementById('name-err').style.display='none';
+  name=nm;seniority=p.sen||'';dept=p.dept||'';testType='post';
+  try{localStorage.setItem('simmind_last',nm)}catch(e){}
+  if(!p.videoAt){openVideo();return}
+  enterPatient();
+}
+function startPost(){testType='post';enterPatient()}
+
+// ── v12 每一步完成畫面 ──
+let stepNext=null;
+function showStep(kind,total){
+  const p=getProg()[name];
+  const T={pre:['前測完成',`${name}・前測 ${total} 分<br>接著觀看教學影片，看完後即可進行後測。`,'下一步：觀看教學影片 →',openVideo],
+           video:['教學影片看完了',`${name}・已完成標準操作示範影片<br>現在可以進行後測。`,'下一步：開始後測 →',startPost]}[kind];
+  document.getElementById('step-title').textContent=T[0];
+  document.getElementById('step-msg').innerHTML=T[1];
+  document.getElementById('B_step_next').textContent=T[2];stepNext=T[3];
+  renderSteps(document.getElementById('step-steps'),stageOf(p));
+  show('s-step');
+}
+
+// ── v12 教學影片：不可快轉，看完 95% 才算完成 ──
+let vMax=0;
+function vidPct(){const v=document.getElementById('tvid');return v.duration?Math.min(100,vMax/v.duration*100):0}
+function updVid(){
+  const pct=vidPct(),done=pct>=95;
+  document.getElementById('vid-bar').style.width=pct+'%';
+  document.getElementById('vid-pct').textContent=`觀看進度 ${Math.floor(pct)}%`;
+  const b=document.getElementById('B_vid_done');b.disabled=!done;b.style.opacity=done?'1':'.45';
+  b.textContent=done?'完成觀看，下一步：後測 →':'🔒 看完影片才能進入後測';
+}
+function openVideo(){
+  if(syn)syn.cancel();
+  const v=document.getElementById('tvid');
+  if(!v.getAttribute('src'))v.setAttribute('src',VIDEO_SRC);
+  vMax=(getProg()[name]||{}).vidMax||0;
+  document.getElementById('vid-who').textContent=`${name}・約 4 分 35 秒，可倒退重看`;
+  document.getElementById('vid-err').textContent='';
+  renderSteps(document.getElementById('vid-steps'),1);
+  if(v.readyState>0&&vMax>0&&vMax<v.duration)v.currentTime=vMax;
+  updVid();show('s-video');
+}
 function goTrainee(){document.getElementById('nurse-img').src=IMGS.nurse;setBg(IMGS.nurse);show('s-trainee');speak("受評估者背景。新進護理人員，入職一個月，今日將在臨床教師引導下執行血液培養採檢。")}
 function startOSCE(){curQ=0;score=0;qr=Array(10).fill(null);t0=Date.now();rats={};ans=false;fromResult=false;document.getElementById('hud').classList.add('on');document.querySelectorAll('.scr').forEach(s=>s.classList.add('hidden'));loadQ()}
 function goSurvey(){speak("考核完成，請針對本次AI擬真互動教案進行滿意度評核。");show('s-survey')}
@@ -825,16 +1105,17 @@ function normRec(r){
   o.qr=q;o.qs=q;return o}
 let DASH_DATA=[];
 function fetchDashData(){
-  const tabs=['t-ov','t-pp','t-qs','t-st','t-rc'];
+  const tabs=['t-ov','t-pp','t-qs','t-st','t-tc','t-rc'];
   tabs.forEach(t=>{
     const el=document.getElementById(t);
     if(el) el.innerHTML='<p style="color:rgba(255,255,255,.5);font-size:.8rem;padding:1rem 0;text-align:center">⏳ 從雲端載入資料中...</p>';
   });
-  fetch(APPS_URL+'?action=getData')
+  fetchTeacher();
+  fetch(APPS_URL+'?action=getData&key='+encodeURIComponent(adminPw))
     .then(r=>r.json())
     .then(d=>{
       if(d.status==='ok'&&d.data&&d.data.length){
-        DASH_DATA=d.data.map(r=>normRec({...r, qr:r.qs||r.qr||[]}));
+        DASH_DATA=d.data.filter(r=>r.formType!=='teacher'&&!(String(r.name||'').trim()===''&&!r.score)).map(r=>normRec({...r, qr:r.qs||r.qr||[]}));
         renderDash();
       } else {
         // fallback 到 localStorage
@@ -922,14 +1203,20 @@ function finishOSCE(){
   document.getElementById('rsub').textContent=`${name} — 答對 ${score}/10 題（${total}分）\n${sub}`;
   speak(`考核結束。${name}，您共答對${score}題，得${total}分。${title}`);
   resultEnterTime=Date.now();
+  document.getElementById('B_survey').textContent=testType==='pre'?'儲存前測成績，下一步：教學影片 →':'填寫滿意度問卷 →';
+  document.getElementById('B_survey').disabled=false;
   show('s-result');
   // 啟動 AI 建議生成
   generateAIAdvice();
 }
 
 function rate(btn){const g=btn.dataset.g;rats[g]=btn.dataset.v;document.querySelectorAll(`.rbtn[data-g="${g}"]`).forEach(b=>b.classList.remove('on'));btn.classList.add('on')}
-function submitSurvey(){
-  const btn=document.getElementById('B_submit');btn.disabled=true;btn.textContent='上傳至 Google 試算表中…';
+function onResultNext(){
+  if(testType==='pre'){const b=document.getElementById('B_survey');b.disabled=true;b.textContent='上傳至 Google 試算表中…';submitSurvey(b)}
+  else goSurvey();
+}
+function submitSurvey(btnArg){
+  const btn=btnArg instanceof HTMLElement?btnArg:document.getElementById('B_submit');btn.disabled=true;btn.textContent='上傳至 Google 試算表中…';
   const now=new Date();
   const ts=`${now.getFullYear()}/${String(now.getMonth()+1).padStart(2,'0')}/${String(now.getDate()).padStart(2,'0')} ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
   const total=score*10;
@@ -951,8 +1238,23 @@ function submitSurvey(){
     s7:String(rats['7']||''),s8:String(rats['8']||''),
     aiReadSec,wish,comment};
   const fin=(ok)=>{
+    const where=ok?'已上傳至 Google 試算表 ✓':'已儲存於本機';
+    if(testType==='pre'){
+      setProg(name,{sen:seniority,dept,preAt:Date.now(),preScore:total});
+      speak(`前測完成。${name}，您得${total}分。接下來請觀看教學影片。`);
+      showStep('pre',total);
+      document.getElementById('step-msg').innerHTML+=`<br><span style="font-size:.62rem;color:rgba(255,255,255,.35)">前測成績${where}</span>`;
+      return;
+    }
+    if(testType==='post'){
+      const p=setProg(name,{postAt:Date.now(),postScore:total});
+      document.getElementById('done-title').textContent='訓練完成';
+      document.getElementById('dmsg').innerHTML=`${esc2(name)}　前測 ${p.preScore??'—'} 分 → 後測 ${total} 分<br>成績與問卷${where}`;
+    }else{
+      document.getElementById('done-title').textContent='成績已儲存';
+      document.getElementById('dmsg').textContent=`${name} — 練習成績${where}`;
+    }
     speak(`數據儲存完成。感謝${name}參與臨床 OSCE AI 考核。祝您有美好的一天。`);
-    document.getElementById('dmsg').textContent=ok?`${name} — 成績已上傳至 Google 試算表 ✓`:`${name} — 成績已儲存於本機`;
     show('s-done');
   };
   if(!APPS_URL||APPS_URL.includes('YOUR')){fin(false);return}
@@ -960,8 +1262,38 @@ function submitSurvey(){
   fetch(APPS_URL,{method:'POST',mode:'no-cors',body:blob}).then(()=>fin(true)).catch(()=>fin(false));
 }
 
+// ── v12 教師回饋問卷 ──
+const TQ_N=10;let tAns={},tRole='',tYears='';
+function openTeacher(){
+  tAns={};tRole='';tYears='';
+  document.querySelectorAll('#s-teacher .on').forEach(b=>b.classList.remove('on'));
+  document.getElementById('t11').value='';document.getElementById('t-err').textContent='';
+  const b=document.getElementById('B_t_submit');b.disabled=false;b.textContent='送出教師問卷';
+  if(syn)syn.cancel();show('s-teacher');document.getElementById('s-teacher').scrollTop=0;
+}
+function submitTeacher(){
+  const err=document.getElementById('t-err');
+  if(!tRole||!tYears){err.textContent='請選擇教學角色與臨床教學年資';return}
+  const miss=[];for(let i=1;i<=TQ_N;i++)if(!tAns[i])miss.push(i);
+  if(miss.length){err.textContent=`第 ${miss.join('、')} 題尚未作答`;return}
+  err.textContent='';
+  const btn=document.getElementById('B_t_submit');btn.disabled=true;btn.textContent='上傳中…';
+  const now=new Date();
+  const ts=`${now.getFullYear()}/${String(now.getMonth()+1).padStart(2,'0')}/${String(now.getDate()).padStart(2,'0')} ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+  const rec={formType:'teacher',timestamp:ts,ts,role:tRole,years:tYears,comment:document.getElementById('t11').value.trim()};
+  for(let i=1;i<=TQ_N;i++)rec['t'+i]=+tAns[i];
+  try{const a=JSON.parse(localStorage.getItem('simmind_teacher')||'[]');a.unshift(rec);localStorage.setItem('simmind_teacher',JSON.stringify(a.slice(0,200)))}catch(e){}
+  const fin=ok=>{
+    document.getElementById('done-title').textContent='感謝您的回饋';
+    document.getElementById('dmsg').textContent=ok?'教師問卷已上傳至 Google 試算表 ✓':'教師問卷已儲存於本機';
+    show('s-done');
+  };
+  if(!APPS_URL||APPS_URL.includes('YOUR')){fin(false);return}
+  fetch(APPS_URL,{method:'POST',mode:'no-cors',body:new Blob([JSON.stringify(rec)],{type:'text/plain'})}).then(()=>fin(true)).catch(()=>fin(false));
+}
+
 function switchTab(id){document.querySelectorAll('.tp').forEach(p=>p.classList.remove('active'));document.querySelectorAll('.tbtn').forEach(b=>b.classList.toggle('active',b.dataset.tab===id));document.getElementById('t-'+id).classList.add('active')}
-function renderDash(){updPfInfo();rdOV();rdPP();rdQS();rdST();rdRC();}
+function renderDash(){updPfInfo();rdOV();rdPP();rdQS();rdST();rdTC();rdRC();}
 function bc(p){return p>=80?'#39ff14':p>=60?'#fcd34d':'#ff3553'}
 function stars(n){const r=Math.round(n);return'★'.repeat(r)+'☆'.repeat(5-r)}
 
@@ -1146,7 +1478,7 @@ function rdQS(){
 function rdST(){
   const el=document.getElementById('t-st'),R=getR(),f=R.filter(r=>r.s1>0||r.s2>0);
   if(!f.length){el.innerHTML='<p style="color:rgba(255,255,255,.35);font-size:.78rem;padding:.75rem 0">尚無問卷資料</p>';return}
-  const dims=['步驟記憶幫助','AI語音壓力感','臨床誘答性','AI學習建議幫助','整體滿意度','操作流暢度','情境真實性','臨床信心提升'];
+  const dims=['步驟記憶幫助','臨場壓力感','臨床誘答性','AI學習建議幫助','整體滿意度','操作流暢度','情境真實性','臨床信心提升'];
   const keys=['s1','s2','s3','s4','s5','s6','s7','s8'];
   let tot=0;
   const rows=dims.map((d,i)=>{const vs=f.map(r=>r[keys[i]]).filter(v=>v>=1),avg=vs.length?(vs.reduce((a,b)=>a+b,0)/vs.length):0;tot+=avg;
@@ -1173,6 +1505,41 @@ function rdST(){
   ${wishRows?`<div class="dc"><div class="dt">📋 願望清單（票數）</div>${wishRows}</div>`:''}
   <div class="dc"><div class="dt">💬 學員建議（最新5筆）</div>${cmt||'<p style="color:rgba(255,255,255,.35);font-size:.72rem">尚無建議</p>'}</div>`;
 }
+let TEACH_DATA=[],TEACH_SRC='';
+function fetchTeacher(){
+  const local=()=>{try{TEACH_DATA=JSON.parse(localStorage.getItem('simmind_teacher')||'[]')}catch{TEACH_DATA=[]}TEACH_SRC='local'};
+  fetch(APPS_URL+'?action=getTeacher&key='+encodeURIComponent(adminPw)).then(r=>r.json()).then(d=>{
+    const rows=d&&Array.isArray(d.data)?d.data.filter(r=>r.t1!==undefined&&r.t1!==''):[];
+    if(d&&d.status==='ok'&&rows.length){TEACH_DATA=rows;TEACH_SRC='cloud'}else local();
+    if(!document.getElementById('s-dash').classList.contains('hidden'))rdTC();
+  }).catch(()=>{local();rdTC()});
+}
+function rdTC(){
+  const el=document.getElementById('t-tc');if(!el)return;
+  const R=TEACH_DATA.filter(r=>inPeriod({ts:r.ts||r.timestamp}));
+  const src=TEACH_SRC==='cloud'?'雲端':'本機（Apps Script 尚未加入教師問卷時，只顯示這台裝置填寫的資料）';
+  if(!R.length){el.innerHTML=`<p style="color:rgba(255,255,255,.35);font-size:.78rem;padding:.75rem 0">此期間尚無教師問卷資料<br><span style="font-size:.6rem">資料來源：${src}</span></p>`;return}
+  const items=['教案符合規範、貼近臨床','教學影片正確清楚','前測→影片→後測流程','AI 回饋指出盲點','協助準備 OSCE','儀表板找出教學重點','減少重複示範時間','操作簡單免訓練','願意持續使用','整體滿意度'];
+  const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0;
+  const rows=items.map((t,i)=>{const vs=R.map(r=>+r['t'+(i+1)]).filter(v=>v>=1);const a=avg(vs);
+    return `<div class="sr"><div class="slb">${i+1}. ${t}</div><div style="font-size:.66rem;color:#fcd34d;flex-shrink:0">${stars(a)}</div><div class="sn">${a?a.toFixed(1):'—'}</div></div>`}).join('');
+  const all=avg(R.map(r=>avg([...Array(10)].map((_,i)=>+r['t'+(i+1)]).filter(v=>v>=1))));
+  const tOverall=avg(R.map(r=>+r.t10).filter(v=>v>=1));
+  const sOverall=avg(getR().map(r=>+r.s5).filter(v=>v>=1));
+  const roles={};R.forEach(r=>{roles[r.role||'未填']=(roles[r.role||'未填']||0)+1});
+  const cmt=R.filter(r=>r.comment).slice(0,5).map(r=>`<div class="ri">・${esc2(r.comment)} <span style="color:rgba(255,255,255,.24);font-size:.58rem">${esc2(r.role||'')}</span></div>`).join('');
+  el.innerHTML=`<div style="font-size:.6rem;color:rgba(255,255,255,.45);margin-bottom:.5rem">期間：${pfLabel()}・資料來源：${src}</div>
+  <div class="dc"><div class="dt">🩺 教師回饋總覽</div><div class="sg">
+    <div class="sb"><div class="sv">${R.length}</div><div class="sl">填答教師人數</div></div>
+    <div class="sb"><div class="sv">${all.toFixed(2)}</div><div class="sl">10 題平均（5 分量表）</div></div>
+  </div><div style="font-size:.6rem;color:rgba(255,255,255,.45);margin-top:.5rem">${Object.entries(roles).map(([k,v])=>`${esc2(k)} ${v} 人`).join('・')}</div></div>
+  <div class="dc"><div class="dt">⚖ 學員 vs 教師 整體滿意度</div><div class="sg">
+    <div class="sb"><div class="sv">${sOverall?sOverall.toFixed(2):'—'}</div><div class="sl">學員（問卷第 5 題）</div></div>
+    <div class="sb"><div class="sv">${tOverall?tOverall.toFixed(2):'—'}</div><div class="sl">教師（問卷第 10 題）</div></div>
+  </div></div>
+  <div class="dc"><div class="dt">各題平均</div>${rows}</div>
+  <div class="dc"><div class="dt">💬 教師建議（最新5筆）</div>${cmt||'<p style="color:rgba(255,255,255,.35);font-size:.72rem">尚無建議</p>'}</div>`;
+}
 function rdRC(){
   const el=document.getElementById('t-rc'),R=getR();
   if(!R.length){el.innerHTML='<p style="color:rgba(255,255,255,.35);font-size:.78rem;padding:.75rem 0">尚無歷史紀錄</p>';return}
@@ -1196,7 +1563,7 @@ function openPW(){document.getElementById('pwinput').value='';document.getElemen
 function closePW(){document.getElementById('pwm').classList.remove('show')}
 function checkPW(){
   const v=document.getElementById('pwinput').value.trim();
-  if(v==='osce2025'){closePW();goDash(false)}
+  if(v==='osce2025'){adminPw=v;closePW();goDash(false)}
   else{document.getElementById('pwerr').style.display='block';document.getElementById('pwinput').value='';document.getElementById('pwinput').style.borderColor='#ff3553';setTimeout(()=>{document.getElementById('pwinput').style.borderColor='rgba(0,242,255,.25)'},1200);try{document.getElementById('pwinput').focus()}catch(e){}}
 }
 
@@ -1211,81 +1578,44 @@ window.addEventListener('load',()=>{
     if(val!=='other') inp.value='';
   };
 
-  // 時間鎖：依姓名更新後測按鈕狀態
-  function updatePostLock(){
-    const nm = document.getElementById('tname').value.trim();
-    const btn = document.getElementById('btn-post-type');
-    const sub = document.getElementById('post-btn-sub');
-    const lockMsg = document.getElementById('lock-msg');
-    if(!btn) return;
-    if(nm && isPostLocked(nm)){
-      // 鎖定中
-      const remain = formatRemain(nm);
-      btn.disabled = true;
-      btn.style.opacity = '0.4';
-      btn.style.cursor = 'not-allowed';
-      sub.textContent = '🔒 ' + remain + ' 後開放';
-      lockMsg.style.display = 'block';
-      lockMsg.innerHTML = `⏱ <strong>${nm}</strong> 已完成前測，後測將於 <strong>${remain}</strong> 後開放。<br>請利用這段時間閱讀 AI 學習建議並複習重點。`;
-      // 若目前選的是 post，切回 pre
-      if(testType === 'post'){
-        testType = 'pre';
-        document.querySelectorAll('.test-type-btn').forEach(b=>{
-          const active = b.dataset.type === 'pre';
-          b.style.borderColor = active?'rgba(0,242,255,.5)':'rgba(255,255,255,.15)';
-          b.style.background  = active?'rgba(0,242,255,.12)':'rgba(255,255,255,.05)';
-          b.style.color       = active?'var(--c)':'rgba(255,255,255,.55)';
-        });
-      }
-    } else {
-      // 未鎖定或時間到
-      btn.disabled = false;
-      btn.style.opacity = '1';
-      btn.style.cursor = 'pointer';
-      // 若有前測紀錄且時間已到，顯示可後測提示
-      const pt = getPreTime(nm);
-      if(nm && pt && !isPostLocked(nm)){
-        sub.textContent = '✅ 開放後測';
-        lockMsg.style.display = 'block';
-        lockMsg.innerHTML = `✅ <strong>${nm}</strong> 的後測已開放（前測完成超過 ${LOCK_MS/60000} 分鐘）。`;
-      } else {
-        sub.textContent = '訓練後評估';
-        lockMsg.style.display = 'none';
-      }
-    }
-  }
-
-  // 姓名輸入時即時更新鎖定狀態
-  document.getElementById('tname').addEventListener('input', updatePostLock);
-
-  // 測驗類型按鈕切換
-  document.querySelectorAll('.test-type-btn').forEach(btn=>{
-    btn.addEventListener('click',()=>{
-      if(btn.disabled) return;
-      testType=btn.dataset.type;
-      document.querySelectorAll('.test-type-btn').forEach(b=>{
-        const active=b===btn;
-        b.style.borderColor=active?'rgba(0,242,255,.5)':'rgba(255,255,255,.15)';
-        b.style.background =active?'rgba(0,242,255,.12)':'rgba(255,255,255,.05)';
-        b.style.color      =active?'var(--c)':'rgba(255,255,255,.55)';
-        b.classList.toggle('active',active);
-      });
-    });
-  });
-
-  // 定時更新倒數（每10秒更新一次）
-  setInterval(()=>{
-    const nm=document.getElementById('tname').value.trim();
-    if(nm && isPostLocked(nm)) updatePostLock();
-  }, 10000);
+  // v12：依姓名顯示個人進度；後測只填姓名
+  document.getElementById('tname').addEventListener('input', updNameStatus);
+  document.querySelectorAll('.test-type-btn').forEach(btn=>btn.addEventListener('click',()=>{selectType(btn.dataset.type);updNameStatus()}));
+  document.getElementById('B_name_home').addEventListener('click',()=>{if(syn)syn.cancel();renderHome();show('s-boot')});
+  // 步驟完成畫面
+  document.getElementById('B_step_next').addEventListener('click',()=>{if(stepNext)stepNext()});
+  document.getElementById('B_step_home').addEventListener('click',()=>{if(syn)syn.cancel();renderHome();show('s-boot')});
+  // 教學影片
+  const tv=document.getElementById('tvid');
+  tv.addEventListener('timeupdate',()=>{if(!tv.seeking&&tv.currentTime<=vMax+2)vMax=Math.max(vMax,tv.currentTime);updVid();
+    if(name&&Math.floor(tv.currentTime)%5===0)setProg(name,{vidMax:vMax})});
+  tv.addEventListener('seeking',()=>{if(tv.currentTime>vMax+1)tv.currentTime=vMax});
+  tv.addEventListener('ended',()=>{vMax=tv.duration||vMax;setProg(name,{vidMax:vMax});updVid();document.getElementById('B_vid_play').textContent='⟲ 重新播放'});
+  tv.addEventListener('loadedmetadata',()=>{if(vMax>0&&vMax<tv.duration)tv.currentTime=vMax;updVid()});
+  tv.addEventListener('play',()=>{document.getElementById('B_vid_play').textContent='❚❚ 暫停'});
+  tv.addEventListener('pause',()=>{if(!tv.ended)document.getElementById('B_vid_play').textContent='▶ 繼續播放'});
+  tv.addEventListener('error',()=>{document.getElementById('vid-err').textContent='影片載入失敗：請確認 teaching-video.mp4 與 index.html 放在同一個資料夾。'});
+  document.getElementById('B_vid_play').addEventListener('click',()=>{if(tv.ended)tv.currentTime=0;if(tv.paused)tv.play().catch(()=>{document.getElementById('vid-err').textContent='無法播放，請再按一次播放。'});else tv.pause()});
+  document.getElementById('B_vid_back').addEventListener('click',()=>{tv.currentTime=Math.max(0,tv.currentTime-10)});
+  document.getElementById('B_vid_done').addEventListener('click',()=>{
+    if(vidPct()<95){document.getElementById('vid-err').textContent='請先看完教學影片（需達 95%）';return}
+    tv.pause();setProg(name,{videoAt:Date.now(),vidMax:vMax});showStep('video')});
+  document.getElementById('B_vid_home').addEventListener('click',()=>{tv.pause();setProg(name,{vidMax:vMax});renderHome();show('s-boot')});
+  // 教師問卷
+  document.getElementById('B_teacher').addEventListener('click',openTeacher);
+  document.getElementById('B_t_home').addEventListener('click',()=>show('s-boot'));
+  document.getElementById('B_t_submit').addEventListener('click',submitTeacher);
+  document.querySelectorAll('#t-role button').forEach(b=>b.addEventListener('click',()=>{tRole=b.dataset.r;document.querySelectorAll('#t-role button').forEach(x=>x.classList.toggle('on',x===b))}));
+  document.querySelectorAll('#t-years button').forEach(b=>b.addEventListener('click',()=>{tYears=b.dataset.y;document.querySelectorAll('#t-years button').forEach(x=>x.classList.toggle('on',x===b))}));
+  document.querySelectorAll('.tbtn5').forEach(b=>b.addEventListener('click',()=>{const t=b.dataset.t;tAns[t]=b.dataset.v;document.querySelectorAll(`.tbtn5[data-t="${t}"]`).forEach(x=>x.classList.toggle('on',x===b))}));
   document.getElementById('tname').addEventListener('keydown',e=>{if(e.key==='Enter')goPatient()});
   document.getElementById('B_patient').addEventListener('click',goTrainee);
   document.getElementById('B_trainee').addEventListener('click',startOSCE);
   document.getElementById('B_multi').addEventListener('click',submitMulti);
-  document.querySelectorAll('.rbtn').forEach(b=>b.addEventListener('click',()=>rate(b)));
+  document.querySelectorAll('.rbtn[data-g]').forEach(b=>b.addEventListener('click',()=>rate(b)));
   document.querySelectorAll('.wbtn').forEach(b=>b.addEventListener('click',()=>b.classList.toggle('on')));
   document.getElementById('B_submit').addEventListener('click',submitSurvey);
-  document.getElementById('B_survey').addEventListener('click',goSurvey);
+  document.getElementById('B_survey').addEventListener('click',onResultNext);
   document.getElementById('B_regen_ai').addEventListener('click',()=>{
     document.getElementById('ai-content').innerHTML=`<div class="ai-loading"><div class="ai-dot"></div><div class="ai-dot"></div><div class="ai-dot"></div><span>AI 重新分析中…</span></div>`;
     generateAIAdvice();
@@ -1301,7 +1631,7 @@ window.addEventListener('load',()=>{
   document.getElementById('B_pw_ok').addEventListener('click',checkPW);
   document.getElementById('pwinput').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();checkPW()}});
   document.getElementById('pwm').addEventListener('click',e=>{if(e.target===document.getElementById('pwm'))closePW()});
-  show('s-boot');
+  renderHome();show('s-boot');
 });
 </script>
 </body>
