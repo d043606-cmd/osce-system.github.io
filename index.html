@@ -344,7 +344,7 @@ textarea:focus{border-color:var(--c)}
     <div style="margin-top:.3rem;display:flex;justify-content:center">
       <div style="background:rgba(167,139,250,.12);border:1px solid rgba(167,139,250,.3);border-radius:9999px;padding:.25rem .75rem;display:flex;align-items:center;gap:.35rem">
         <span style="font-size:.7rem">✦</span>
-        <span style="font-size:.62rem;color:var(--purple)">AI 個人化學習建議 已啟用</span>
+        <span style="font-size:.62rem;color:var(--purple)">個人化學習建議 已啟用</span>
       </div>
     </div>
   </div>
@@ -355,7 +355,7 @@ textarea:focus{border-color:var(--c)}
   <div class="fi" style="width:100%;max-width:320px">
     <div class="lbl" style="display:block;margin-bottom:.8rem">TRAINEE IDENTIFICATION</div>
     <h2 style="font-size:1.38rem;font-weight:900;font-style:italic;margin-bottom:.28rem">基本資料填寫</h2>
-    <p style="color:rgba(255,255,255,.28);font-size:.75rem;margin-bottom:1.1rem">資料將用於成績紀錄與 AI 個人化建議，不對外公開</p>
+    <p style="color:rgba(255,255,255,.28);font-size:.75rem;margin-bottom:1.1rem">資料將用於成績紀錄與個人化學習建議，不對外公開</p>
 
     <input id="tname" class="txin" type="text" placeholder="護理師姓名（例：王小明）" maxlength="20" autocomplete="off" style="margin-bottom:.65rem">
     <div id="resume-list" style="display:none;margin:-.3rem 0 .65rem;text-align:left"></div>
@@ -486,21 +486,21 @@ textarea:focus{border-color:var(--c)}
       <div class="ai-card-hdr">
         <div class="ai-icon">✦</div>
         <div>
-          <div style="font-size:.72rem;font-weight:700;color:var(--purple)">AI 個人化學習建議</div>
-          <div style="font-size:.6rem;color:rgba(255,255,255,.35)">由 Claude AI 根據您的錯題分析產生</div>
+          <div style="font-size:.72rem;font-weight:700;color:var(--purple)">個人化學習建議</div>
+          <div style="font-size:.6rem;color:rgba(255,255,255,.35)">依您的錯題技能面向提供，內容經護理人員審核</div>
         </div>
       </div>
       <div id="ai-content">
         <div class="ai-loading">
           <div class="ai-dot"></div><div class="ai-dot"></div><div class="ai-dot"></div>
-          <span>AI 正在分析您的考核結果…</span>
+          <span>正在整理您的學習建議…</span>
         </div>
       </div>
     </div>
 
     <div style="display:flex;flex-direction:column;gap:.42rem;width:100%">
       <button id="B_survey" class="gb gb-c">填寫滿意度問卷 →</button>
-      <button id="B_regen_ai" class="gb gb-v">✦ 重新產生 AI 建議</button>
+      <button id="B_regen_ai" class="gb gb-v" style="display:none">✦ 重新整理建議</button>
     </div>
   </div>
 </div>
@@ -529,7 +529,7 @@ textarea:focus{border-color:var(--c)}
       <div style="display:flex;gap:.4rem;justify-content:center"><button class="rbtn" data-g="3" data-v="1">1</button><button class="rbtn" data-g="3" data-v="2">2</button><button class="rbtn" data-g="3" data-v="3">3</button><button class="rbtn" data-g="3" data-v="4">4</button><button class="rbtn" data-g="3" data-v="5">5</button></div>
     </div>
     <div class="sqi">
-      <p style="font-size:.8rem;font-weight:500;font-style:italic;margin-bottom:.28rem">4. AI 個人化學習建議是否對您有幫助？</p>
+      <p style="font-size:.8rem;font-weight:500;font-style:italic;margin-bottom:.28rem">4. 個人化學習建議是否對您有幫助？</p>
       <div style="display:flex;justify-content:space-between;font-size:.58rem;color:rgba(255,255,255,.28);margin-bottom:.22rem"><span>沒有幫助</span><span>非常有幫助</span></div>
       <div style="display:flex;gap:.4rem;justify-content:center"><button class="rbtn" data-g="4" data-v="1">1</button><button class="rbtn" data-g="4" data-v="2">2</button><button class="rbtn" data-g="4" data-v="3">3</button><button class="rbtn" data-g="4" data-v="4">4</button><button class="rbtn" data-g="4" data-v="5">5</button></div>
     </div>
@@ -651,7 +651,7 @@ textarea:focus{border-color:var(--c)}
       <div style="display:flex;gap:.4rem;justify-content:center"><button class="rbtn tbtn5" data-t="3" data-v="1">1</button><button class="rbtn tbtn5" data-t="3" data-v="2">2</button><button class="rbtn tbtn5" data-t="3" data-v="3">3</button><button class="rbtn tbtn5" data-t="3" data-v="4">4</button><button class="rbtn tbtn5" data-t="3" data-v="5">5</button></div>
     </div>
     <div class="sqi">
-      <p style="font-size:.8rem;font-weight:500;font-style:italic;margin-bottom:.28rem">4. AI 回饋能正確指出學員的操作盲點。</p>
+      <p style="font-size:.8rem;font-weight:500;font-style:italic;margin-bottom:.28rem">4. 系統回饋能正確指出學員的操作盲點。</p>
       <div style="display:flex;justify-content:space-between;font-size:.58rem;color:rgba(255,255,255,.28);margin-bottom:.22rem"><span>非常不同意</span><span>非常同意</span></div>
       <div style="display:flex;gap:.4rem;justify-content:center"><button class="rbtn tbtn5" data-t="4" data-v="1">1</button><button class="rbtn tbtn5" data-t="4" data-v="2">2</button><button class="rbtn tbtn5" data-t="4" data-v="3">3</button><button class="rbtn tbtn5" data-t="4" data-v="4">4</button><button class="rbtn tbtn5" data-t="4" data-v="5">5</button></div>
     </div>
@@ -854,8 +854,8 @@ function renderHome(){
 // ── 表2 預期目標值（可自行修改，只影響後台顯示，不影響任何資料）──
 const GOALS={
   gain:10,        // 後測平均較前測進步 ≥ 10 分
-  passRate:90,    // 後測及格率（≥70分）≥ 90%
-  sat:4.0,        // 滿意度平均 ≥ 4.0（5分量表）
+  // 及格率不列為目標，僅於儀表板顯示及格人數供參考
+  sat:4.5,        // 滿意度平均 ≥ 4.5（5分量表）
   manualMin:0     // 傳統人工監考＋批改每人所需分鐘數；填 0 則不顯示節省時數
 };
 
@@ -891,7 +891,8 @@ function speak(txt,cb){
   u.onend=fin;u.onerror=fin;setTimeout(fin,Math.max(txt.length*115+2000,3500));syn.speak(u);
 }
 
-// ── AI 個人化建議（Claude API）──
+// ── 個人化學習建議（依錯題技能面向，內容由護理人員依 SOP 撰寫）──
+// 註：生成式 AI 介接列為後續規劃，現階段不呼叫外部 API、不傳送任何學員資料
 async function generateAIAdvice(){
   const wrongQs=OSCE.filter((_,i)=>qr[i]===0);
   const el=document.getElementById('ai-content');
@@ -905,75 +906,26 @@ async function generateAIAdvice(){
     return;
   }
 
-  // 建立送給 Claude 的 prompt
-  const wrongDetails=wrongQs.map(q=>`- ${q.title}（技能面向：${q.skill}）：${q.correctExplain}`).join('\n');
-  const prompt=`你是一位資深臨床護理教育者，專長靜脈採血技術教學。
-
-護理師「${name}」剛完成靜脈採血 OSCE前導 AI 情境評量，得分${score*10}/100分，答對${score}/10題。
-
-以下是答錯的題目與正確解析：
-${wrongDetails}
-
-請根據以上錯誤，用繁體中文提供：
-1. 2-3句針對這位護理師的個人化分析（指出主要弱點在哪個技能面向）
-2. 每道錯題提供1個具體的臨床記憶口訣或重點提示（簡短有力）
-3. 1個具體的後續學習建議（例如：複習哪個規範、練習哪個操作）
-
-回應格式要簡潔，總字數控制在250字以內，語氣親切專業，像資深學姊在給建議。
-不要用markdown標題，直接用自然的段落呈現。`;
-
-  try{
-    const resp=await fetch('https://api.anthropic.com/v1/messages',{
-      method:'POST',
-      headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({
-        model:'claude-sonnet-4-20250514',
-        max_tokens:600,
-        messages:[{role:'user',content:prompt}]
-      })
-    });
-    const data=await resp.json();
-    const text=data.content&&data.content[0]&&data.content[0].text;
-    if(!text)throw new Error('No content');
-
-    // 格式化輸出
-    const paragraphs=text.trim().split('\n').filter(p=>p.trim());
-    const html=paragraphs.map((p,i)=>{
-      const t=p.trim();
-      if(!t)return '';
-      // 第一段：個人化分析
-      if(i===0)return `<div class="ai-section">${t}</div>`;
-      // 含「記憶」「口訣」「重點」「建議」的行
-      if(t.includes('→')||t.includes('記憶')||t.includes('口訣')){
-        return `<div class="tip-item">✦ ${t}</div>`;
-      }
-      return `<div class="ai-section">${t}</div>`;
-    }).join('');
-
-    el.innerHTML=`<div class="ai-text">${html}</div>`;
-  }catch(err){
-    console.error('AI advice error:',err);
-    // Fallback：根據錯題技能面向產生本機建議
-    const skills=[...new Set(wrongQs.map(q=>q.skill))];
-    const fallbackTips={
-      '核對流程':'記憶口訣「床名歷囑管」— 床號、姓名、病歷號、醫囑項目、試管，缺一不可。',
-      '感染控制':'手部衛生用消毒性洗手液，確認有效期限與包裝完整性，不是外觀美觀。',
-      '病人安全':'身份辨識用開放式問法，核對腕帶，意識清楚者本人回答，不可詢問家屬代答。',
-      '無菌技術':'有瘻管/人工血管的肢體絕對禁止採血。消毒由內向外，等待自然乾燥不可吹乾。',
-      '操作技術':'針尖朝上（斜面朝上），15-30度角入針，角度過大易穿透血管後壁。',
-      '採血知識':'試管順序口訣：培養→藍→黃→綠→紫→灰，避免添加劑交叉污染。',
-      '檢體處理':'注入後輕柔翻轉6-8次，不可強力搖晃，搖晃=溶血=重抽。',
-      '針具安全':'針頭絕不回套！直接入容器。記：回套=針扎風險×10倍。',
-      '綜合判斷':'抽血後棉球壓迫不揉搓，優先前臂靜脈，禁食項目需說明禁食禁水。',
-      '檢體品質':'溶血主因：推注過快、強力搖晃、針頭過細、抽血過慢。緩慢注入是關鍵。'
-    };
-    const tipsHtml=wrongQs.map(q=>`<div class="tip-item">✦ <strong>${q.title}</strong>：${fallbackTips[q.skill]||q.correctExplain}</div>`).join('');
-    el.innerHTML=`<div class="ai-text">
-      <div class="ai-section">${name}，這次需要加強的面向是：<strong>${skills.join('、')}</strong>。以下是針對您錯誤題目的重點提示：</div>
-      ${tipsHtml}
-      <div class="ai-section">建議回顧靜脈採血標準作業規範，並在技能教室進行實際操作練習，強化肌肉記憶。</div>
-    </div>`;
-  }
+  // 依錯題技能面向產生建議
+  const skills=[...new Set(wrongQs.map(q=>q.skill))];
+  const fallbackTips={
+    '核對流程':'記憶口訣「床名歷囑管」— 床號、姓名、病歷號、醫囑項目、試管，缺一不可。',
+    '感染控制':'手部衛生用消毒性洗手液，確認有效期限與包裝完整性，不是外觀美觀。',
+    '病人安全':'身份辨識用開放式問法，核對腕帶，意識清楚者本人回答，不可詢問家屬代答。',
+    '無菌技術':'有瘻管/人工血管的肢體絕對禁止採血。消毒由內向外，等待自然乾燥不可吹乾。',
+    '操作技術':'針尖朝上（斜面朝上），15-30度角入針，角度過大易穿透血管後壁。',
+    '採血知識':'試管順序口訣：培養→藍→黃→綠→紫→灰，避免添加劑交叉污染。',
+    '檢體處理':'注入後輕柔翻轉6-8次，不可強力搖晃，搖晃=溶血=重抽。',
+    '針具安全':'針頭絕不回套！直接入容器。記：回套=針扎風險×10倍。',
+    '綜合判斷':'抽血後棉球壓迫不揉搓，優先前臂靜脈，禁食項目需說明禁食禁水。',
+    '檢體品質':'溶血主因：推注過快、強力搖晃、針頭過細、抽血過慢。緩慢注入是關鍵。'
+  };
+  const tipsHtml=wrongQs.map(q=>`<div class="tip-item">✦ <strong>${q.title}</strong>：${fallbackTips[q.skill]||q.correctExplain}</div>`).join('');
+  el.innerHTML=`<div class="ai-text">
+    <div class="ai-section">${name}，這次需要加強的面向是：<strong>${skills.join('、')}</strong>。以下是針對您錯誤題目的重點提示：</div>
+    ${tipsHtml}
+    <div class="ai-section">建議回顧靜脈採血標準作業規範，並在技能教室進行實際操作練習，強化肌肉記憶。</div>
+  </div>`;
 }
 
 // 首頁學員卡：上一位學員直接接續下一步；沒有進度就到基本資料頁
@@ -1377,9 +1329,9 @@ function renderGoals(R){
   <div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:.66rem">
   <thead><tr style="color:rgba(255,255,255,.45);border-bottom:1px solid rgba(255,255,255,.12)"><th style="text-align:left;padding:.3rem">目標</th><th style="text-align:left;padding:.3rem">指標</th><th style="padding:.3rem">實際值</th><th style="padding:.3rem">目標值</th><th style="padding:.3rem">狀態</th></tr></thead><tbody>
   ${row('提升採血知能','後測平均較前測進步',gain===null?'—':`${gain>=0?'+':''}${gain.toFixed(1)} 分<br><span style="font-size:.55rem;color:rgba(255,255,255,.4)">${preA.toFixed(1)} → ${postA.toFixed(1)}（配對 n=${pairs.length}）</span>`,`≥ ${GOALS.gain} 分`,ok(gain,GOALS.gain))}
-  ${row('確保技術達標','後測及格率（≥70分）',passRate===null?'—':`${passRate.toFixed(1)}%<br><span style="font-size:.55rem;color:rgba(255,255,255,.4)">${passN}/${postPeople.length} 人</span>`,`≥ ${GOALS.passRate}%`,ok(passRate,GOALS.passRate))}
+  ${row('後測及格情形','後測及格人數（≥70分）',passRate===null?'—':`${passN}/${postPeople.length} 人<br><span style="font-size:.55rem;color:rgba(255,255,255,.4)">${passRate.toFixed(1)}%</span>`,'—（參考）','<span style="color:rgba(255,255,255,.45)">參考</span>')}
   ${row('學員接受度','滿意度平均（5分量表）',sat===null?'—':`${sat.toFixed(2)}<br><span style="font-size:.55rem;color:rgba(255,255,255,.4)">n=${sv.length}</span>`,`≥ ${GOALS.sat.toFixed(1)}`,ok(sat,GOALS.sat))}
-  ${row('減輕教學人力','每位學員評量所需教師時間',`0 分鐘<br><span style="font-size:.55rem;color:rgba(255,255,255,.4)">自動評量 ${nAuto} 人次</span>${saved}`,'0 分鐘（系統自動）','<span style="color:#39ff14">✓ 達標</span>')}
+  ${row('減輕教學人力','認知評量所需教師時間',`0 分鐘<br><span style="font-size:.55rem;color:rgba(255,255,255,.4)">自動評量 ${nAuto} 人次</span>${saved}`,'0 分鐘（系統自動）','<span style="color:#39ff14">✓ 達標</span>')}
   </tbody></table></div>
   <div style="font-size:.55rem;color:rgba(255,255,255,.32);margin-top:.45rem;line-height:1.6">＊進步幅度只計算「同一姓名同時有前測與後測」的學員（最早前測 vs 最近後測）；及格率以每人最近一次後測計算；練習模式不列入。<br>＊${pairs.length?`配對學員中 ${improved}/${pairs.length} 人後測分數高於前測。`:'目前尚無可配對的前後測資料。'}</div>
   </div>`;
@@ -1515,7 +1467,7 @@ function rdQS(){
 function rdST(){
   const el=document.getElementById('t-st'),R=getR(),f=R.filter(r=>r.s1>0||r.s2>0);
   if(!f.length){el.innerHTML='<p style="color:rgba(255,255,255,.35);font-size:.78rem;padding:.75rem 0">尚無問卷資料</p>';return}
-  const dims=['步驟記憶幫助','臨場壓力感','臨床誘答性','AI學習建議幫助','整體滿意度','操作流暢度','情境真實性','臨床信心提升'];
+  const dims=['步驟記憶幫助','臨場壓力感','臨床誘答性','學習建議幫助','整體滿意度','操作流暢度','情境真實性','臨床信心提升'];
   const keys=['s1','s2','s3','s4','s5','s6','s7','s8'];
   let tot=0;
   const rows=dims.map((d,i)=>{const vs=f.map(r=>r[keys[i]]).filter(v=>v>=1),avg=vs.length?(vs.reduce((a,b)=>a+b,0)/vs.length):0;tot+=avg;
@@ -1529,10 +1481,10 @@ function rdST(){
   // AI 閱讀時間
   const aiTimes=f.filter(r=>r.aiReadSec>0).map(r=>r.aiReadSec);
   const aiAvg=aiTimes.length?Math.round(aiTimes.reduce((a,b)=>a+b,0)/aiTimes.length):0;
-  const aiExtra=aiAvg>0?`<div class="dc"><div class="dt">🤖 AI 建議使用情況</div>
+  const aiExtra=aiAvg>0?`<div class="dc"><div class="dt">📖 學習建議使用情況</div>
     <div class="sg">
-      <div class="sb"><div class="sv">${aiAvg}s</div><div class="sl">平均閱讀 AI 建議秒數</div></div>
-      <div class="sb"><div class="sv">${aiTimes.length}</div><div class="sl">有閱讀 AI 建議人數</div></div>
+      <div class="sb"><div class="sv">${aiAvg}s</div><div class="sl">平均閱讀建議秒數</div></div>
+      <div class="sb"><div class="sv">${aiTimes.length}</div><div class="sl">有閱讀建議人數</div></div>
     </div></div>`:'';
 
   el.innerHTML=aiExtra+`<div class="dc"><div class="dt">滿意度評分（五分制）</div>
@@ -1556,7 +1508,7 @@ function rdTC(){
   const R=TEACH_DATA.filter(r=>inPeriod({ts:r.ts||r.timestamp}));
   const src=TEACH_SRC==='cloud'?'雲端':'本機（Apps Script 尚未加入教師問卷時，只顯示這台裝置填寫的資料）';
   if(!R.length){el.innerHTML=`<p style="color:rgba(255,255,255,.35);font-size:.78rem;padding:.75rem 0">此期間尚無教師問卷資料<br><span style="font-size:.6rem">資料來源：${src}</span></p>`;return}
-  const items=['教案符合規範、貼近臨床','教學影片正確清楚','前測→影片→後測流程','AI 回饋指出盲點','協助準備 OSCE','儀表板找出教學重點','減少重複示範時間','操作簡單免訓練','願意持續使用','整體滿意度'];
+  const items=['教案符合規範、貼近臨床','教學影片正確清楚','前測→影片→後測流程','回饋指出盲點','協助準備 OSCE','儀表板找出教學重點','減少重複示範時間','操作簡單免訓練','願意持續使用','整體滿意度'];
   const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0;
   const rows=items.map((t,i)=>{const vs=R.map(r=>+r['t'+(i+1)]).filter(v=>v>=1);const a=avg(vs);
     return `<div class="sr"><div class="slb">${i+1}. ${t}</div><div style="font-size:.66rem;color:#fcd34d;flex-shrink:0">${stars(a)}</div><div class="sn">${a?a.toFixed(1):'—'}</div></div>`}).join('');
@@ -1655,7 +1607,7 @@ window.addEventListener('load',()=>{
   document.getElementById('B_submit').addEventListener('click',submitSurvey);
   document.getElementById('B_survey').addEventListener('click',onResultNext);
   document.getElementById('B_regen_ai').addEventListener('click',()=>{
-    document.getElementById('ai-content').innerHTML=`<div class="ai-loading"><div class="ai-dot"></div><div class="ai-dot"></div><div class="ai-dot"></div><span>AI 重新分析中…</span></div>`;
+    document.getElementById('ai-content').innerHTML=`<div class="ai-loading"><div class="ai-dot"></div><div class="ai-dot"></div><div class="ai-dot"></div><span>重新整理中…</span></div>`;
     generateAIAdvice();
   });
   document.getElementById('B_restart_done').addEventListener('click',()=>location.reload());
