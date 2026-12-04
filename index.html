@@ -914,6 +914,11 @@ const GOALS={
 
 function loadR(){try{return JSON.parse(localStorage.getItem(DB)||'[]')}catch{return[]}}
 // 上傳成功後刪除本機備份（只有上傳失敗時才保留在這台裝置）
+// 上傳不卡畫面：最多等 8 秒就繼續下一步，上傳在背景完成（成功後才刪本機備份）
+function postBg(payload,onOk){
+  const p=fetch(APPS_URL,{method:'POST',mode:'no-cors',keepalive:true,body:new Blob([JSON.stringify(payload)],{type:'text/plain'})}).then(()=>{if(onOk)onOk();return true}).catch(()=>false);
+  return Promise.race([p,new Promise(r=>setTimeout(()=>r('bg'),8000))]);
+}
 function dropLocal(ts,nm,type){try{const a=loadR().filter(r=>!(r.ts===ts&&r.name===nm&&r.testType===type));localStorage.setItem(DB,JSON.stringify(a))}catch(e){}}
 // 舊版曾在本機進度中保存分數：載入時移除，只保留「做到哪一步」
 (function(){try{const all=JSON.parse(localStorage.getItem('simmind_prog_v12')||'{}');let ch=false;Object.values(all).forEach(p=>{if(p&&('preScore' in p||'postScore' in p)){delete p.preScore;delete p.postScore;ch=true}});if(ch)localStorage.setItem('simmind_prog_v12',JSON.stringify(all))}catch(e){}})();
@@ -1344,8 +1349,8 @@ function submitSurvey(btnArg){
     show('s-done');
   };
   if(!APPS_URL||APPS_URL.includes('YOUR')){fin(false);return}
-  const blob=new Blob([JSON.stringify(payload)],{type:'text/plain'});
-  fetch(APPS_URL,{method:'POST',mode:'no-cors',body:blob}).then(()=>{dropLocal(ts,name,testType);fin(true)}).catch(()=>fin(false));
+  const tt=testType,nm0=name;
+  postBg(payload,()=>dropLocal(ts,nm0,tt)).then(r=>fin(r!==false));
 }
 
 // ── v12 教師回饋問卷 ──
