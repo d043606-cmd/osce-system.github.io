@@ -1171,7 +1171,7 @@ function fetchDashData(){
     const el=document.getElementById(t);
     if(el) el.innerHTML='<p style="color:rgba(15,23,42,0.95);font-size:.8rem;padding:1rem 0;text-align:center">⏳ 從雲端載入資料中...</p>';
   });
-  fetchTeacher();
+  fetchTeacher();fetchQLog();
   fetch(APPS_URL+'?action=getData&key='+encodeURIComponent(adminPw))
     .then(r=>r.json())
     .then(d=>{
@@ -1690,6 +1690,31 @@ function rdST(){
   <div class="dc"><div class="dt">💬 學員建議（最新5筆）</div>${cmt||'<p style="color:rgba(15,23,42,0.8);font-size:.72rem">尚無建議</p>'}</div>`;
 }
 let TEACH_DATA=[],TEACH_SRC='';
+// ── v12.5 管理者：教師查詢紀錄與教師名單（需管理者密碼）──
+let QLOG={log:[],teachers:[],loaded:false,err:''};
+function fetchQLog(){
+  fetch(APPS_URL+'?action=getQLog&key='+encodeURIComponent(adminPw)).then(r=>r.json()).then(d=>{
+    if(d&&d.status==='ok'){QLOG={log:d.log||[],teachers:d.teachers||[],loaded:true,err:''}}
+    else QLOG={log:[],teachers:[],loaded:true,err:d&&d.status==='denied'?'密碼驗證失敗':'Apps Script 尚未更新至 v7.7，或讀取失敗'};
+    if(!document.getElementById('s-dash').classList.contains('hidden'))rdTC();
+  }).catch(()=>{QLOG={log:[],teachers:[],loaded:true,err:'無法連線'};rdTC()});
+}
+function renderQLog(){
+  if(!QLOG.loaded)return '<div class="dc"><div class="dt">🔎 教師查詢紀錄</div><p style="font-size:.74rem">⏳ 載入中…</p></div>';
+  if(QLOG.err)return `<div class="dc"><div class="dt">🔎 教師查詢紀錄</div><p style="font-size:.72rem;color:#dc2626">${esc2(QLOG.err)}</p></div>`;
+  const L=QLOG.log.filter(r=>inPeriod({ts:r.ts}));
+  const bad=r=>r.result==='登入失敗'||r.result==='未授權';
+  const nQ=L.filter(r=>r.result==='查詢成功'||r.result==='查無此學員').length,nBad=L.filter(bad).length;
+  const rows=L.slice(0,100).map(r=>`<tr style="border-bottom:1px solid rgba(15,23,42,0.08);${bad(r)?'background:rgba(220,38,38,.06)':''}"><td style="padding:.32rem .25rem;white-space:nowrap">${esc2(r.ts)}</td><td style="padding:.32rem .25rem">${esc2(r.code)}</td><td style="padding:.32rem .25rem">${esc2(r.teacher||'—')}</td><td style="padding:.32rem .25rem">${esc2(r.student||'—')}</td><td style="padding:.32rem .25rem;font-weight:700;color:${bad(r)?'#dc2626':r.result==='查無此學員'?'#b45309':'#16a34a'}">${esc2(r.result)}</td></tr>`).join('');
+  const T=QLOG.teachers;
+  const trows=T.map(t=>`<tr style="border-bottom:1px solid rgba(15,23,42,0.08)"><td style="padding:.32rem .25rem">${esc2(t.code)}</td><td style="padding:.32rem .25rem">${esc2(t.name)}</td><td style="padding:.32rem .25rem">${esc2(t.unit||'—')}</td><td style="padding:.32rem .25rem;font-weight:700;color:${t.active?'#16a34a':'rgba(15,23,42,0.5)'}">${t.active?'啟用':'停用'}</td></tr>`).join('');
+  const th=a=>`<thead><tr style="color:rgba(15,23,42,0.85);border-bottom:1px solid rgba(15,23,42,0.15)">${a.map(h=>`<th style="text-align:left;padding:.3rem .25rem">${h}</th>`).join('')}</tr></thead>`;
+  return `<div class="dc"><div class="dt">🔎 教師查詢紀錄</div><div style="font-size:.58rem;color:rgba(15,23,42,0.75);margin:-.3rem 0 .5rem">期間：${pfLabel()}・最新在上，顯示最近 100 筆</div>
+  <div class="sg"><div class="sb"><div class="sv">${nQ}</div><div class="sl">查詢學生次數</div></div><div class="sb"><div class="sv" style="color:${nBad?'#dc2626':'inherit'}">${nBad}</div><div class="sl">登入失敗／未授權</div></div></div>
+  ${L.length?`<div style="overflow-x:auto;margin-top:.55rem"><table style="width:100%;border-collapse:collapse;font-size:.64rem">${th(['時間','員工代碼','教師','查詢學生','結果'])}<tbody>${rows}</tbody></table></div>`:'<p style="font-size:.72rem;margin-top:.5rem">此期間尚無紀錄</p>'}</div>
+  <div class="dc"><div class="dt">👩‍⚕️ 教師名單（唯讀）</div><div style="font-size:.58rem;color:rgba(15,23,42,0.75);margin:-.3rem 0 .5rem">新增或停用老師，請至試算表「教師名單」分頁修改</div>
+  ${T.length?`<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:.66rem">${th(['員工代碼','姓名','單位','狀態'])}<tbody>${trows}</tbody></table></div>`:'<p style="font-size:.72rem">尚無教師資料</p>'}</div>`;
+}
 function fetchTeacher(){
   const local=()=>{try{TEACH_DATA=JSON.parse(localStorage.getItem('simmind_teacher')||'[]')}catch{TEACH_DATA=[]}TEACH_SRC='local'};
   fetch(APPS_URL+'?action=getTeacher&key='+encodeURIComponent(adminPw)).then(r=>r.json()).then(d=>{
@@ -1702,7 +1727,7 @@ function rdTC(){
   const el=document.getElementById('t-tc');if(!el)return;
   const R=TEACH_DATA.filter(r=>inPeriod({ts:r.ts||r.timestamp}));
   const src=TEACH_SRC==='cloud'?'雲端':'本機（Apps Script 尚未加入教師問卷時，只顯示這台裝置填寫的資料）';
-  if(!R.length){el.innerHTML=`<p style="color:rgba(15,23,42,0.8);font-size:.78rem;padding:.75rem 0">此期間尚無教師問卷資料<br><span style="font-size:.6rem">資料來源：${src}</span></p>`;return}
+  if(!R.length){el.innerHTML=`<p style="color:rgba(15,23,42,0.8);font-size:.78rem;padding:.75rem 0">此期間尚無教師問卷資料<br><span style="font-size:.6rem">資料來源：${src}</span></p>`+renderQLog();return}
   const items=['教案符合規範、貼近臨床','教學影片正確清楚','前測→影片→後測流程','回饋指出盲點','協助準備 OSCE','儀表板找出教學重點','減少重複示範時間','操作簡單免訓練','願意持續使用','整體滿意度'];
   const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0;
   const rows=items.map((t,i)=>{const vs=R.map(r=>+r['t'+(i+1)]).filter(v=>v>=1);const a=avg(vs);
@@ -1722,7 +1747,7 @@ function rdTC(){
     <div class="sb"><div class="sv">${tOverall?tOverall.toFixed(2):'—'}</div><div class="sl">教師（問卷第 10 題）</div></div>
   </div></div>
   <div class="dc"><div class="dt">各題平均</div>${rows}</div>
-  <div class="dc"><div class="dt">💬 教師建議（最新5筆）</div>${cmt||'<p style="color:rgba(15,23,42,0.8);font-size:.72rem">尚無建議</p>'}</div>`;
+  <div class="dc"><div class="dt">💬 教師建議（最新5筆）</div>${cmt||'<p style="color:rgba(15,23,42,0.8);font-size:.72rem">尚無建議</p>'}</div>`+renderQLog();
 }
 function rdRC(){
   const el=document.getElementById('t-rc'),R=getR();
