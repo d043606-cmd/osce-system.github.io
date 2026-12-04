@@ -589,6 +589,19 @@ textarea:focus{border-color:var(--c)}
   </div>
 </div>
 
+<!-- PRACTICE AREA（v12.3：完成後測後開放）-->
+<div id="s-prac" class="scr hidden fp ctr">
+  <div class="fi" style="width:100%;max-width:340px">
+    <div style="font-size:2.2rem;margin-bottom:.4rem">🔁</div>
+    <h2 style="font-size:1.3rem;font-weight:900;font-style:italic;margin-bottom:.25rem">練習區</h2>
+    <p id="prac-msg" style="color:rgba(15,23,42,0.95);font-size:.74rem;margin-bottom:.9rem;line-height:1.6"></p>
+    <button id="B_prac_start" class="gb gb-c">🔁 開始練習</button>
+    <button id="B_prac_video" class="gb gb-g" style="margin-top:.45rem">▶️ 重看教學影片</button>
+    <button id="B_prac_home" class="gb gb-d" style="margin-top:.45rem">回首頁</button>
+    <p style="color:rgba(15,23,42,0.7);font-size:.62rem;margin-top:.8rem;line-height:1.6">練習時選項順序會打亂，不用填問卷，可不限次數反覆練習。<br>練習紀錄不列入前後測正式成績。</p>
+  </div>
+</div>
+
 <!-- VIDEO（v12：教學影片）-->
 <div id="s-video" class="scr hidden fp">
   <div class="fi" style="width:100%;max-width:420px;display:flex;flex-direction:column;gap:.7rem">
@@ -706,6 +719,7 @@ textarea:focus{border-color:var(--c)}
     <div class="lbl" style="display:block;margin-bottom:.38rem">DATA ARCHIVED</div>
     <p id="dmsg" style="color:rgba(15,23,42,0.75);font-size:.7rem;margin-bottom:1.1rem;line-height:1.58"></p>
     <button id="B_again" class="gb gb-c" style="display:none;margin-bottom:.5rem">🔁 再練習一次</button>
+    <button id="B_again_video" class="gb gb-g" style="display:none;margin-bottom:.5rem">▶️ 重看教學影片</button>
     <button id="B_restart_done" class="gb gb-c">回首頁</button>
   </div>
 </div>
@@ -957,9 +971,10 @@ function selectType(t){
     b.style.color      =active?'var(--c)':'rgba(15,23,42,0.95)';
     b.classList.toggle('active',active);
   });
-  const post=t==='post';
-  document.getElementById('pre-fields').style.display=post?'none':'grid';
-  document.getElementById('post-note').style.display=post?'block':'none';
+  const post=t==='post',prac=t==='practice';
+  document.getElementById('pre-fields').style.display=(post||prac)?'none':'grid';
+  const pn=document.getElementById('post-note');pn.style.display=(post||prac)?'block':'none';
+  pn.textContent=prac?'練習需先完成前測、教學影片與後測，只需填姓名。':'後測只需填姓名，年資與科別會自動帶入前測資料。';
   document.getElementById('name-err').style.display='none';
 }
 function updNameStatus(){
@@ -995,6 +1010,7 @@ function goPatient(){
   // 驗證
   // v12：後測只需姓名，並需完成前測與教學影片
   if(testType==='post'){goPostByName(document.getElementById('tname').value.trim());return}
+  if(testType==='practice'){goPracticeByName(document.getElementById('tname').value.trim());return}
   if(testType==='pre'){const st=stageOf(getProg()[name]);
     if(st>=1&&st<=2&&preWarn!==name){preWarn=name;nameErr(`「${name}」已完成前測，請改選「後測」接續。若確定要重做前測，請再按一次確認。`);return}}
   if(!name||name==='學員'||!seniority||!deptSel||(deptSel==='other'&&!deptOther)){
@@ -1011,7 +1027,7 @@ async function findCloudPre(nm){
     const ctl=new AbortController();const tm=setTimeout(()=>ctl.abort(),12000);
     const r=await fetch(APPS_URL+'?action=checkPre&name='+encodeURIComponent(nm),{signal:ctl.signal});clearTimeout(tm);
     const d=await r.json();
-    return (d&&d.status==='ok'&&d.found)?{seniority:d.seniority||'',dept:d.dept||''}:null;
+    return (d&&d.status==='ok'&&d.found)?{seniority:d.seniority||'',dept:d.dept||'',hasPost:!!d.hasPost}:null;
   }catch(e){return null}
 }
 async function goPostByName(nm){
@@ -1030,6 +1046,27 @@ async function goPostByName(nm){
   enterPatient();
 }
 function startPost(){testType='post';enterPatient()}
+// ── v12.3 練習：完成後測才開放（本機 → 雲端查詢）──
+async function goPracticeByName(nm){
+  if(!nm){nameErr('請填寫姓名');return}
+  let p=getProg()[nm];
+  if(!p||!p.postAt){
+    nameErr('查詢學習紀錄中…');
+    const rec=await findCloudPre(nm);
+    if(!rec||!rec.hasPost){nameErr(`「${nm}」尚未完成後測。請先完成前測、教學影片和後測，才能進行練習。`);return}
+    const now=Date.now();p=setProg(nm,{sen:rec.seniority||'',dept:rec.dept||'',preAt:p&&p.preAt||now,videoAt:p&&p.videoAt||now,postAt:now});
+  }
+  document.getElementById('name-err').style.display='none';
+  name=nm;seniority=p.sen||'';dept=p.dept||'';
+  try{localStorage.setItem('simmind_last',nm)}catch(e){}
+  openPrac();
+}
+function openPrac(){
+  if(syn)syn.cancel();
+  testType='practice';
+  document.getElementById('prac-msg').innerHTML=`<strong>${esc2(name)}</strong>・已完成前測、教學影片與後測<br>可以反覆練習題目，或重看教學影片。`;
+  show('s-prac');
+}
 
 // ── v12 每一步完成畫面 ──
 let stepNext=null;
@@ -1045,23 +1082,27 @@ function showStep(kind,total){
 }
 
 // ── v12 教學影片：不可快轉，看完 95% 才算完成 ──
-let vMax=0;
-function vidPct(){const v=document.getElementById('tvid');return v.duration?Math.min(100,vMax/v.duration*100):0}
+let vMax=0,vidReview=false;
+function vidPct(){const v=document.getElementById('tvid');if(vidReview)return v.duration?Math.min(100,v.currentTime/v.duration*100):0;return v.duration?Math.min(100,vMax/v.duration*100):0}
 function updVid(){
   const pct=vidPct(),done=pct>=95;
   document.getElementById('vid-bar').style.width=pct+'%';
   document.getElementById('vid-pct').textContent=`觀看進度 ${Math.floor(pct)}%`;
-  const b=document.getElementById('B_vid_done');b.disabled=!done;b.style.opacity=done?'1':'.45';
+  const b=document.getElementById('B_vid_done');
+  if(vidReview){b.disabled=false;b.style.opacity='1';b.textContent='回到練習區 →';return}
+  b.disabled=!done;b.style.opacity=done?'1':'.45';
   b.textContent=done?'完成觀看，下一步：後測 →':'🔒 看完影片才能進入後測';
 }
-function openVideo(){
+function openVideo(review){
   if(syn)syn.cancel();
+  vidReview=review===true;
   const v=document.getElementById('tvid');
   if(!v.getAttribute('src'))v.setAttribute('src',VIDEO_SRC);
-  vMax=(getProg()[name]||{}).vidMax||0;
-  document.getElementById('vid-who').textContent=`${name}・約 4 分 35 秒，可倒退重看`;
+  vMax=vidReview?1e9:((getProg()[name]||{}).vidMax||0);
+  document.getElementById('vid-who').textContent=vidReview?`${name}・重看教學影片，可自由拖曳、倒退`:`${name}・約 4 分 35 秒，可倒退重看`;
+  const meta=document.querySelector('#s-video .vmeta span:last-child');if(meta)meta.textContent=vidReview?'複習模式・可自由拖曳':'需看完 95% 才能進行後測・不可快轉';
   document.getElementById('vid-err').textContent='';
-  renderSteps(document.getElementById('vid-steps'),1);
+  renderSteps(document.getElementById('vid-steps'),vidReview?4:1);
   if(v.readyState>0&&vMax>0&&vMax<v.duration)v.currentTime=vMax;
   updVid();show('s-video');
 }
@@ -1144,6 +1185,7 @@ function loadQ(){
   let p=0;pbt=setInterval(()=>{p+=2;setPg(p);if(p>=100)clearInterval(pbt)},55);
 }
 function setPg(v){document.getElementById('pg').style.width=Math.min(v,100)+'%'}
+let OPT_MAP=[];
 function renderQ(d){
   const isM=d.type==='multi';
   document.getElementById('qbadge').textContent='Q'+String(d.id).padStart(2,'0');
@@ -1153,7 +1195,10 @@ function renderQ(d){
   document.getElementById('mwrap').style.display=isM?'block':'none';
   document.getElementById('B_multi').disabled=false;
   const el=document.getElementById('opts');el.innerHTML='';
-  d.opts.forEach((txt,i)=>{
+  // 練習模式：選項順序打亂；OPT_MAP[畫面位置] = 原始選項編號
+  OPT_MAP=d.opts.map((_,i)=>i);
+  if(testType==='practice')for(let i=OPT_MAP.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[OPT_MAP[i],OPT_MAP[j]]=[OPT_MAP[j],OPT_MAP[i]]}
+  OPT_MAP.forEach((orig,i)=>{const txt=d.opts[orig];
     const b=document.createElement('button');b.className='opt';
     b.innerHTML=`<span class="oidx">${i+1}</span><span style="flex:1">${txt}</span>`;
     b.addEventListener('click',()=>{if(isM)toggleM(i,b);else checkS(i,d)});
@@ -1163,16 +1208,16 @@ function renderQ(d){
 function checkS(idx,d){
   if(ans)return;ans=true;
   const bs=Array.from(document.querySelectorAll('.opt'));bs.forEach(b=>b.disabled=true);
-  if(idx===d.ans){qr[curQ]=1;bs[idx].classList.add('correct');score++;updS();toast('✓ 正確！',true);speak("分析正確。");setTimeout(nextQ,1500)}
+  if(OPT_MAP[idx]===d.ans){qr[curQ]=1;bs[idx].classList.add('correct');score++;updS();toast('✓ 正確！',true);speak("分析正確。");setTimeout(nextQ,1500)}
   else{qr[curQ]=0;bs[idx].classList.add('wrong');toast('✕ 偏離標準，進入下一關。',false);speak("警告。答案偏離標準規範。");setTimeout(nextQ,1700)}
 }
 function toggleM(idx,btn){const p=msel.indexOf(idx);if(p===-1){msel.push(idx);btn.classList.add('msel')}else{msel.splice(p,1);btn.classList.remove('msel')}}
 function submitMulti(){
   if(ans)return;ans=true;
   const d=OSCE[curQ];Array.from(document.querySelectorAll('.opt')).forEach(b=>b.disabled=true);document.getElementById('B_multi').disabled=true;
-  const sel=[...msel].sort(),a=[...d.ans].sort(),ok=JSON.stringify(sel)===JSON.stringify(a);
-  if(ok){qr[curQ]=1;a.forEach(i=>document.querySelectorAll('.opt')[i].classList.add('correct'));score++;updS();toast('✓ 全部正確！',true);speak("多選分析正確。");setTimeout(nextQ,1500)}
-  else{qr[curQ]=0;msel.forEach(i=>{if(!a.includes(i))document.querySelectorAll('.opt')[i].classList.add('wrong')});toast('✕ 選項有誤，進入下一關。',false);speak("警告。多選答案偏離標準。");setTimeout(nextQ,1700)}
+  const sel=msel.map(i=>OPT_MAP[i]).sort(),a=[...d.ans].sort(),ok=JSON.stringify(sel)===JSON.stringify(a);
+  if(ok){qr[curQ]=1;a.forEach(o=>document.querySelectorAll('.opt')[OPT_MAP.indexOf(o)].classList.add('correct'));score++;updS();toast('✓ 全部正確！',true);speak("多選分析正確。");setTimeout(nextQ,1500)}
+  else{qr[curQ]=0;msel.forEach(i=>{if(!a.includes(OPT_MAP[i]))document.querySelectorAll('.opt')[i].classList.add('wrong')});toast('✕ 選項有誤，進入下一關。',false);speak("警告。多選答案偏離標準。");setTimeout(nextQ,1700)}
 }
 function nextQ(){document.getElementById('qp').classList.remove('open');setTimeout(()=>{curQ++;updS();loadQ()},300)}
 function updS(){document.getElementById('sdisp').textContent=`${score*10}分`}
@@ -1250,12 +1295,14 @@ function submitSurvey(btnArg){
     if(testType==='post'){
       setProg(name,{postAt:Date.now()});
       document.getElementById('done-title').textContent='訓練完成';
-      document.getElementById('dmsg').innerHTML=`${esc2(name)}　後測 ${total} 分<br>成績與問卷${where}`;
+      document.getElementById('dmsg').innerHTML=`${esc2(name)}　後測 ${total} 分<br>成績與問卷${where}<br>現在可以進入練習區反覆練習，或重看教學影片。`;
     }else{
       document.getElementById('done-title').textContent='練習成績已儲存';
-      document.getElementById('dmsg').textContent=`${name} — 練習 ${total} 分，${where}。可以再練習一次，熟悉後再進行後測。`;
+      document.getElementById('dmsg').textContent=`${name} — 練習 ${total} 分，${where}。可以再練習一次或重看影片，熟悉後再進入實體技術考核。`;
     }
-    document.getElementById('B_again').style.display=testType==='practice'?'block':'none';
+    const showPrac=testType==='practice'||testType==='post';
+    const bA=document.getElementById('B_again');bA.style.display=showPrac?'block':'none';bA.textContent=testType==='post'?'🔁 進入練習區':'🔁 再練習一次';
+    document.getElementById('B_again_video').style.display=showPrac?'block':'none';
     speak(testType==='practice'?`練習成績已儲存。${name}，您得${total}分。`:`數據儲存完成。感謝${name}參與 OSCE前導 AI 情境評量。祝您有美好的一天。`);
     show('s-done');
   };
@@ -1288,7 +1335,7 @@ function submitTeacher(){
   const fin=ok=>{
     document.getElementById('done-title').textContent='感謝您的回饋';
     document.getElementById('dmsg').textContent=ok?'教師問卷已上傳至 Google 試算表 ✓':'教師問卷已儲存於本機';
-    document.getElementById('B_again').style.display='none';
+    document.getElementById('B_again').style.display='none';document.getElementById('B_again_video').style.display='none';
     show('s-done');
   };
   if(!APPS_URL||APPS_URL.includes('YOUR')){fin(false);return}
@@ -1637,7 +1684,11 @@ window.addEventListener('load',()=>{
   document.getElementById('B_start').addEventListener('click',continueStudent);
   document.getElementById('B_newstu').addEventListener('click',()=>goName(true));
   document.getElementById('B_admin').addEventListener('click',openPW);
-  document.getElementById('B_again').addEventListener('click',()=>{testType='practice';document.getElementById('B_again').style.display='none';enterPatient()});
+  document.getElementById('B_again').addEventListener('click',()=>{if(testType==='post'){openPrac();return}testType='practice';enterPatient()});
+  document.getElementById('B_again_video').addEventListener('click',()=>openVideo(true));
+  document.getElementById('B_prac_start').addEventListener('click',()=>{testType='practice';enterPatient()});
+  document.getElementById('B_prac_video').addEventListener('click',()=>openVideo(true));
+  document.getElementById('B_prac_home').addEventListener('click',()=>{renderHome();show('s-boot')});
   document.getElementById('B_name').addEventListener('click',goPatient);
   // 科別「其他」顯示控制
   window.toggleDeptOther = function(val){
@@ -1656,9 +1707,9 @@ window.addEventListener('load',()=>{
   // 教學影片
   const tv=document.getElementById('tvid');
   tv.addEventListener('timeupdate',()=>{if(!tv.seeking&&tv.currentTime<=vMax+2)vMax=Math.max(vMax,tv.currentTime);updVid();
-    if(name&&Math.floor(tv.currentTime)%5===0)setProg(name,{vidMax:vMax})});
+    if(name&&!vidReview&&Math.floor(tv.currentTime)%5===0)setProg(name,{vidMax:vMax})});
   tv.addEventListener('seeking',()=>{if(tv.currentTime>vMax+1)tv.currentTime=vMax});
-  tv.addEventListener('ended',()=>{vMax=tv.duration||vMax;setProg(name,{vidMax:vMax});updVid();document.getElementById('B_vid_play').textContent='⟲ 重新播放'});
+  tv.addEventListener('ended',()=>{if(!vidReview){vMax=tv.duration||vMax;setProg(name,{vidMax:vMax})}updVid();document.getElementById('B_vid_play').textContent='⟲ 重新播放'});
   tv.addEventListener('loadedmetadata',()=>{if(vMax>0&&vMax<tv.duration)tv.currentTime=vMax;updVid()});
   tv.addEventListener('play',()=>{document.getElementById('B_vid_play').textContent='❚❚ 暫停'});
   tv.addEventListener('pause',()=>{if(!tv.ended)document.getElementById('B_vid_play').textContent='▶ 繼續播放'});
@@ -1666,9 +1717,10 @@ window.addEventListener('load',()=>{
   document.getElementById('B_vid_play').addEventListener('click',()=>{if(tv.ended)tv.currentTime=0;if(tv.paused)tv.play().catch(()=>{document.getElementById('vid-err').textContent='無法播放，請再按一次播放。'});else tv.pause()});
   document.getElementById('B_vid_back').addEventListener('click',()=>{tv.currentTime=Math.max(0,tv.currentTime-10)});
   document.getElementById('B_vid_done').addEventListener('click',()=>{
+    if(vidReview){tv.pause();openPrac();return}
     if(vidPct()<95){document.getElementById('vid-err').textContent='請先看完教學影片（需達 95%）';return}
     tv.pause();setProg(name,{videoAt:Date.now(),vidMax:vMax});showStep('video')});
-  document.getElementById('B_vid_home').addEventListener('click',()=>{tv.pause();setProg(name,{vidMax:vMax});renderHome();show('s-boot')});
+  document.getElementById('B_vid_home').addEventListener('click',()=>{tv.pause();if(!vidReview)setProg(name,{vidMax:vMax});renderHome();show('s-boot')});
   // 教師問卷
   document.getElementById('B_teacher').addEventListener('click',openTeacher);
   document.getElementById('B_t_home').addEventListener('click',()=>show('s-boot'));
