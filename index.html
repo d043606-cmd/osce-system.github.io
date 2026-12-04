@@ -705,6 +705,7 @@ textarea:focus{border-color:var(--c)}
     <h2 id="done-title" style="font-size:1.38rem;font-weight:900;font-style:italic;margin-bottom:.2rem">成績已儲存</h2>
     <div class="lbl" style="display:block;margin-bottom:.38rem">DATA ARCHIVED</div>
     <p id="dmsg" style="color:rgba(15,23,42,0.75);font-size:.7rem;margin-bottom:1.1rem;line-height:1.58"></p>
+    <button id="B_again" class="gb gb-c" style="display:none;margin-bottom:.5rem">🔁 再練習一次</button>
     <button id="B_restart_done" class="gb gb-c">回首頁</button>
   </div>
 </div>
@@ -1192,7 +1193,7 @@ function finishOSCE(){
   recTs=nowTs();
   // v12.1：後測／練習一出成績就先存檔（問卷送出後再補上滿意度，同一列更新）
   if(testType!=='pre')quickSave();
-  document.getElementById('B_survey').textContent=testType==='pre'?'儲存前測成績，下一步：教學影片 →':'填寫滿意度問卷 →';
+  document.getElementById('B_survey').textContent=testType==='pre'?'儲存前測成績，下一步：教學影片 →':testType==='practice'?'儲存練習成績 →':'填寫滿意度問卷 →';
   document.getElementById('B_survey').disabled=false;
   show('s-result');
   // 啟動 AI 建議生成
@@ -1211,15 +1212,17 @@ function quickSave(){
   if(testType==='post')setProg(name,{postAt:Date.now()});
 }
 function onResultNext(){
-  if(testType==='pre'){const b=document.getElementById('B_survey');b.disabled=true;b.textContent='上傳至 Google 試算表中…';submitSurvey(b)}
+  // 前測、練習：不填滿意度問卷，直接存檔（練習可反覆進行）
+  if(testType==='pre'||testType==='practice'){const b=document.getElementById('B_survey');b.disabled=true;b.textContent='上傳至 Google 試算表中…';submitSurvey(b)}
   else goSurvey();
 }
 function submitSurvey(btnArg){
   const btn=btnArg instanceof HTMLElement?btnArg:document.getElementById('B_submit');btn.disabled=true;btn.textContent='上傳至 Google 試算表中…';
   const ts=recTs||nowTs();
   const total=score*10;
-  const wish=Array.from(document.querySelectorAll('.wbtn.on')).map(b=>b.dataset.w).join('、');
-  const comment=document.getElementById('s10').value.trim();
+  const noSv=testType==='pre'||testType==='practice';
+  const wish=noSv?'':Array.from(document.querySelectorAll('.wbtn.on')).map(b=>b.dataset.w).join('、');
+  const comment=noSv?'':document.getElementById('s10').value.trim();
   const aiReadSec = resultEnterTime ? Math.round((Date.now()-resultEnterTime)/1000) : 0;
   const rec={ts,name,seniority,dept,testType,score:total,total:100,pct:total,pass:score>=7,dur,
     qr:qr.map(v=>v===null?-1:v),
@@ -1249,10 +1252,11 @@ function submitSurvey(btnArg){
       document.getElementById('done-title').textContent='訓練完成';
       document.getElementById('dmsg').innerHTML=`${esc2(name)}　後測 ${total} 分<br>成績與問卷${where}`;
     }else{
-      document.getElementById('done-title').textContent='成績已儲存';
-      document.getElementById('dmsg').textContent=`${name} — 練習成績${where}`;
+      document.getElementById('done-title').textContent='練習成績已儲存';
+      document.getElementById('dmsg').textContent=`${name} — 練習 ${total} 分，${where}。可以再練習一次，熟悉後再進行後測。`;
     }
-    speak(`數據儲存完成。感謝${name}參與 OSCE前導 AI 情境評量。祝您有美好的一天。`);
+    document.getElementById('B_again').style.display=testType==='practice'?'block':'none';
+    speak(testType==='practice'?`練習成績已儲存。${name}，您得${total}分。`:`數據儲存完成。感謝${name}參與 OSCE前導 AI 情境評量。祝您有美好的一天。`);
     show('s-done');
   };
   if(!APPS_URL||APPS_URL.includes('YOUR')){fin(false);return}
@@ -1284,6 +1288,7 @@ function submitTeacher(){
   const fin=ok=>{
     document.getElementById('done-title').textContent='感謝您的回饋';
     document.getElementById('dmsg').textContent=ok?'教師問卷已上傳至 Google 試算表 ✓':'教師問卷已儲存於本機';
+    document.getElementById('B_again').style.display='none';
     show('s-done');
   };
   if(!APPS_URL||APPS_URL.includes('YOUR')){fin(false);return}
@@ -1632,6 +1637,7 @@ window.addEventListener('load',()=>{
   document.getElementById('B_start').addEventListener('click',continueStudent);
   document.getElementById('B_newstu').addEventListener('click',()=>goName(true));
   document.getElementById('B_admin').addEventListener('click',openPW);
+  document.getElementById('B_again').addEventListener('click',()=>{testType='practice';document.getElementById('B_again').style.display='none';enterPatient()});
   document.getElementById('B_name').addEventListener('click',goPatient);
   // 科別「其他」顯示控制
   window.toggleDeptOther = function(val){
