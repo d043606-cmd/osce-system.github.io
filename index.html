@@ -1141,6 +1141,8 @@ function openVideo(review){
   const v=document.getElementById('tvid');
   if(!v.getAttribute('src'))v.setAttribute('src',VIDEO_SRC);
   vMax=vidReview?1e9:((getProg()[name]||{}).vidMax||0);
+  // 複習模式（練習區、教師專區）顯示原生控制列，可自由拖曳進度；正式觀看維持不可快轉
+  v.controls=vidReview;if(vidReview){v.setAttribute('controlsList','nodownload');v.disablePictureInPicture=true}
   document.getElementById('vid-who').textContent=review==='teacher'?'教師檢視・可自由拖曳、倒退':vidReview?`${name}・重看教學影片，可自由拖曳、倒退`:`${name}・約 4 分 35 秒，可倒退重看`;
   const meta=document.querySelector('#s-video .vmeta span:last-child');if(meta)meta.textContent=vidReview?'複習模式・可自由拖曳':'需看完 95% 才能進行後測・不可快轉';
   document.getElementById('vid-err').textContent='';
