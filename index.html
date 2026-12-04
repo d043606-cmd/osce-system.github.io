@@ -1000,14 +1000,13 @@ function goPatient(){
 function enterPatient(){
   document.getElementById('name-err').style.display='none';document.getElementById('nav-img').src=IMGS.nainai;setBg(IMGS.nainai);show('s-patient');speak("情境說明。劉奶奶，七十九歲，有泌尿道感染及糖尿病史，因發高燒入院，醫師建議立即進行血液培養採檢。")}
 // 後測：依姓名找前測紀錄（本機 → 雲端），帶入年資科別；未看完影片先看影片
+// 後測查詢前測：只問 Apps Script「這個人有沒有前測」，不下載其他學員資料
 async function findCloudPre(nm){
   try{
     const ctl=new AbortController();const tm=setTimeout(()=>ctl.abort(),12000);
-    const r=await fetch(APPS_URL+'?action=getData',{signal:ctl.signal});clearTimeout(tm);
-    const d=await r.json();if(!d||!Array.isArray(d.data))return null;
-    const pres=d.data.filter(x=>String(x.name||'').trim()===nm&&normType(x.testType)==='pre');
-    pres.sort((a,b)=>(parseTs(b.ts||b.timestamp)||0)-(parseTs(a.ts||a.timestamp)||0));
-    return pres[0]||null;
+    const r=await fetch(APPS_URL+'?action=checkPre&name='+encodeURIComponent(nm),{signal:ctl.signal});clearTimeout(tm);
+    const d=await r.json();
+    return (d&&d.status==='ok'&&d.found)?{seniority:d.seniority||'',dept:d.dept||''}:null;
   }catch(e){return null}
 }
 async function goPostByName(nm){
@@ -1017,7 +1016,7 @@ async function goPostByName(nm){
     nameErr('查詢前測紀錄中…');
     const rec=await findCloudPre(nm);
     if(!rec){nameErr(`查無「${nm}」的前測紀錄，請先選「前測」完成前測。`);return}
-    p=setProg(nm,{sen:rec.seniority||'',dept:rec.dept||'',preAt:Date.now(),preScore:gScore(rec)});
+    p=setProg(nm,{sen:rec.seniority||'',dept:rec.dept||'',preAt:Date.now(),preScore:null});
   }
   document.getElementById('name-err').style.display='none';
   name=nm;seniority=p.sen||'';dept=p.dept||'';testType='post';
@@ -1093,6 +1092,10 @@ function fetchDashData(){
   fetch(APPS_URL+'?action=getData&key='+encodeURIComponent(adminPw))
     .then(r=>r.json())
     .then(d=>{
+      if(d.status==='denied'){
+        ['t-ov','t-pp','t-px','t-qs','t-st','t-tc','t-rc'].forEach(t=>{const el=document.getElementById(t);if(el)el.innerHTML='<p style="color:#dc2626;font-size:.8rem;padding:1rem 0;text-align:center">密碼驗證失敗，請重新登入管理者</p>'});
+        return;
+      }
       if(d.status==='ok'&&d.data&&d.data.length){
         DASH_DATA=d.data.filter(r=>r.formType!=='teacher'&&!(String(r.name||'').trim()===''&&!r.score)).map(r=>normRec({...r, qr:r.qs||r.qr||[]}));
         renderDash();
@@ -1600,10 +1603,25 @@ function rdRC(){
 
 function openPW(){document.getElementById('pwinput').value='';document.getElementById('pwerr').style.display='none';document.getElementById('pwm').classList.add('show');setTimeout(()=>{try{document.getElementById('pwinput').focus()}catch(e){}},200)}
 function closePW(){document.getElementById('pwm').classList.remove('show')}
-function checkPW(){
+// 管理者密碼只存在 Apps Script，由伺服器驗證；網頁原始碼不含密碼
+function pwFail(msg){
+  const e=document.getElementById('pwerr');e.textContent=msg||'密碼錯誤，請再試一次';e.style.display='block';
+  document.getElementById('pwinput').value='';document.getElementById('pwinput').style.borderColor='#dc2626';
+  setTimeout(()=>{document.getElementById('pwinput').style.borderColor='rgba(8,145,178,.25)'},1200);
+  try{document.getElementById('pwinput').focus()}catch(e){}
+}
+async function checkPW(){
   const v=document.getElementById('pwinput').value.trim();
-  if(v==='osce2025'){adminPw=v;closePW();goDash(false)}
-  else{document.getElementById('pwerr').style.display='block';document.getElementById('pwinput').value='';document.getElementById('pwinput').style.borderColor='#dc2626';setTimeout(()=>{document.getElementById('pwinput').style.borderColor='rgba(8,145,178,.25)'},1200);try{document.getElementById('pwinput').focus()}catch(e){}}
+  if(!v){pwFail('請輸入密碼');return}
+  const btn=document.getElementById('B_pw_ok'),old=btn.textContent;btn.disabled=true;btn.textContent='驗證中…';
+  try{
+    const ctl=new AbortController();const tm=setTimeout(()=>ctl.abort(),15000);
+    const r=await fetch(APPS_URL+'?action=auth&key='+encodeURIComponent(v),{signal:ctl.signal});clearTimeout(tm);
+    const d=await r.json();
+    if(d&&d.status==='ok'){adminPw=v;closePW();goDash(false)}
+    else pwFail('密碼錯誤，請再試一次');
+  }catch(e){pwFail('無法連線驗證密碼，請確認網路後再試一次')}
+  finally{btn.disabled=false;btn.textContent=old}
 }
 
 window.addEventListener('load',()=>{
