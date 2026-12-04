@@ -838,7 +838,7 @@ const LOCK_MS=900000; // （v11 舊版時間鎖，v12 改為「看完教學影�
 const VIDEO_SRC=encodeURI('靜脈抽血標準操作示範_OSCE教學影片_去院名版20261130.mp4'); // 與 index.html 放在同一個資料夾，檔名要完全相同
 const PROG_KEY='simmind_prog_v12';
 let adminPw='';
-// ── v12 學員進度（存在本機）：{姓名:{sen,dept,preAt,preScore,vidMax,videoAt,postAt,postScore}} ──
+// ── v12 學員進度（存在本機）：{姓名:{sen,dept,preAt,vidMax,videoAt,postAt}}（不存分數） ──
 function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
 function getProg(){try{return JSON.parse(localStorage.getItem(PROG_KEY)||'{}')}catch{return{}}}
 function setProg(nm,patch){const all=getProg();const k=String(nm||'').trim();if(!k)return{};all[k]=Object.assign(all[k]||{},patch);try{localStorage.setItem(PROG_KEY,JSON.stringify(all));localStorage.setItem('simmind_last',k)}catch(e){}return all[k]}
@@ -862,6 +862,10 @@ const GOALS={
 };
 
 function loadR(){try{return JSON.parse(localStorage.getItem(DB)||'[]')}catch{return[]}}
+// 上傳成功後刪除本機備份（只有上傳失敗時才保留在這台裝置）
+function dropLocal(ts,nm,type){try{const a=loadR().filter(r=>!(r.ts===ts&&r.name===nm&&r.testType===type));localStorage.setItem(DB,JSON.stringify(a))}catch(e){}}
+// 舊版曾在本機進度中保存分數：載入時移除，只保留「做到哪一步」
+(function(){try{const all=JSON.parse(localStorage.getItem('simmind_prog_v12')||'{}');let ch=false;Object.values(all).forEach(p=>{if(p&&('preScore' in p||'postScore' in p)){delete p.preScore;delete p.postScore;ch=true}});if(ch)localStorage.setItem('simmind_prog_v12',JSON.stringify(all))}catch(e){}})();
 function saveR(r){const a=loadR();a.unshift(r);if(a.length>300)a.splice(300);localStorage.setItem(DB,JSON.stringify(a))}
 
 // 前測時間鎖
@@ -963,7 +967,7 @@ function updNameStatus(){
   if(!nm||!p){box.style.display='none';document.getElementById('B_name').textContent='確認，進入考核情境';return}
   const st=stageOf(p),ok=s=>s?'✓':'未完成';
   box.style.display='block';
-  box.innerHTML=st===4?`✅ <strong>${esc2(nm)}</strong> 已完成全部訓練（前測 ${p.preScore??'—'} 分 → 後測 ${p.postScore??'—'} 分）。`
+  box.innerHTML=st===4?`✅ <strong>${esc2(nm)}</strong> 已完成全部訓練（前測、教學影片、後測）。`
     :`📋 <strong>${esc2(nm)}</strong>：前測 ${ok(p.preAt)}・教學影片 ${ok(p.videoAt)}・後測 ${ok(p.postAt)}<br>下一步：<strong>${STEP_NAMES[st]}</strong>${st===1?'（選「後測」後按確認，會先播放教學影片）':st===2?'（選「後測」後按確認）':''}`;
   const b=document.getElementById('B_name');
   if(b)b.textContent=(testType==='post'&&st===1)?'確認，前往教學影片':'確認，進入考核情境';
@@ -1016,7 +1020,7 @@ async function goPostByName(nm){
     nameErr('查詢前測紀錄中…');
     const rec=await findCloudPre(nm);
     if(!rec){nameErr(`查無「${nm}」的前測紀錄，請先選「前測」完成前測。`);return}
-    p=setProg(nm,{sen:rec.seniority||'',dept:rec.dept||'',preAt:Date.now(),preScore:null});
+    p=setProg(nm,{sen:rec.seniority||'',dept:rec.dept||'',preAt:Date.now()});
   }
   document.getElementById('name-err').style.display='none';
   name=nm;seniority=p.sen||'';dept=p.dept||'';testType='post';
@@ -1204,7 +1208,7 @@ function quickSave(){
   const payload={timestamp:recTs,name,seniority,dept,testType,score:`${total}/100`,duration:dur,qResults:qr,
     s1:'',s2:'',s3:'',s4:'',s5:'',s6:'',s7:'',s8:'',aiReadSec:0,wish:'',comment:''};
   fetch(APPS_URL,{method:'POST',mode:'no-cors',body:new Blob([JSON.stringify(payload)],{type:'text/plain'})}).catch(()=>{});
-  if(testType==='post')setProg(name,{postAt:Date.now(),postScore:total});
+  if(testType==='post')setProg(name,{postAt:Date.now()});
 }
 function onResultNext(){
   if(testType==='pre'){const b=document.getElementById('B_survey');b.disabled=true;b.textContent='上傳至 Google 試算表中…';submitSurvey(b)}
@@ -1234,16 +1238,16 @@ function submitSurvey(btnArg){
   const fin=(ok)=>{
     const where=ok?'已上傳至 Google 試算表 ✓':'已儲存於本機';
     if(testType==='pre'){
-      setProg(name,{sen:seniority,dept,preAt:Date.now(),preScore:total});
+      setProg(name,{sen:seniority,dept,preAt:Date.now()});
       speak(`前測完成。${name}，您得${total}分。接下來請觀看教學影片。`);
       showStep('pre',total);
       document.getElementById('step-msg').innerHTML+=`<br><span style="font-size:.62rem;color:rgba(15,23,42,0.8)">前測成績${where}</span>`;
       return;
     }
     if(testType==='post'){
-      const p=setProg(name,{postAt:Date.now(),postScore:total});
+      setProg(name,{postAt:Date.now()});
       document.getElementById('done-title').textContent='訓練完成';
-      document.getElementById('dmsg').innerHTML=`${esc2(name)}　前測 ${p.preScore??'—'} 分 → 後測 ${total} 分<br>成績與問卷${where}`;
+      document.getElementById('dmsg').innerHTML=`${esc2(name)}　後測 ${total} 分<br>成績與問卷${where}`;
     }else{
       document.getElementById('done-title').textContent='成績已儲存';
       document.getElementById('dmsg').textContent=`${name} — 練習成績${where}`;
@@ -1253,7 +1257,7 @@ function submitSurvey(btnArg){
   };
   if(!APPS_URL||APPS_URL.includes('YOUR')){fin(false);return}
   const blob=new Blob([JSON.stringify(payload)],{type:'text/plain'});
-  fetch(APPS_URL,{method:'POST',mode:'no-cors',body:blob}).then(()=>fin(true)).catch(()=>fin(false));
+  fetch(APPS_URL,{method:'POST',mode:'no-cors',body:blob}).then(()=>{dropLocal(ts,name,testType);fin(true)}).catch(()=>fin(false));
 }
 
 // ── v12 教師回饋問卷 ──
@@ -1283,7 +1287,7 @@ function submitTeacher(){
     show('s-done');
   };
   if(!APPS_URL||APPS_URL.includes('YOUR')){fin(false);return}
-  fetch(APPS_URL,{method:'POST',mode:'no-cors',body:new Blob([JSON.stringify(rec)],{type:'text/plain'})}).then(()=>fin(true)).catch(()=>fin(false));
+  fetch(APPS_URL,{method:'POST',mode:'no-cors',body:new Blob([JSON.stringify(rec)],{type:'text/plain'})}).then(()=>{try{const a=JSON.parse(localStorage.getItem('simmind_teacher')||'[]').filter(t=>!(t.ts===rec.ts&&t.role===rec.role&&t.comment===rec.comment));localStorage.setItem('simmind_teacher',JSON.stringify(a))}catch(e){}fin(true)}).catch(()=>fin(false));
 }
 
 function switchTab(id){document.querySelectorAll('.tp').forEach(p=>p.classList.remove('active'));document.querySelectorAll('.tbtn').forEach(b=>b.classList.toggle('active',b.dataset.tab===id));document.getElementById('t-'+id).classList.add('active')}
