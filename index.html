@@ -613,7 +613,8 @@ textarea:focus{border-color:var(--c)}
     <div class="steps" id="vid-steps"></div>
     <div class="vwrap"><video id="tvid" playsinline preload="metadata"></video></div>
     <div>
-      <div class="vbar"><i id="vid-bar"></i></div>
+      <div class="vbar" id="vid-barwrap"><i id="vid-bar"></i></div>
+      <input type="range" id="vid-seek" min="0" max="1000" step="1" value="0" aria-label="拖曳影片進度" style="display:none;width:100%;height:28px;margin:0;accent-color:var(--c);cursor:pointer">
       <div class="vmeta"><span id="vid-pct">觀看進度 0%</span><span>需看完 95% 才能進行後測・不可快轉</span></div>
     </div>
     <div style="display:flex;gap:.45rem">
@@ -1142,7 +1143,9 @@ function openVideo(review){
   if(!v.getAttribute('src'))v.setAttribute('src',VIDEO_SRC);
   vMax=vidReview?1e9:((getProg()[name]||{}).vidMax||0);
   // 複習模式（練習區、教師專區）顯示原生控制列，可自由拖曳進度；正式觀看維持不可快轉
-  v.controls=vidReview;if(vidReview){v.setAttribute('controlsList','nodownload');v.disablePictureInPicture=true}
+  v.controls=vidReview;
+  // 複習模式：顯示可拖曳的進度滑桿（iPhone／LINE 內建瀏覽器不一定顯示原生控制列）
+  document.getElementById('vid-seek').style.display=vidReview?'block':'none';document.getElementById('vid-barwrap').style.display=vidReview?'none':'block';if(vidReview){v.setAttribute('controlsList','nodownload');v.disablePictureInPicture=true}
   document.getElementById('vid-who').textContent=review==='teacher'?'教師檢視・可自由拖曳、倒退':vidReview?`${name}・重看教學影片，可自由拖曳、倒退`:`${name}・約 4 分 35 秒，可倒退重看`;
   const meta=document.querySelector('#s-video .vmeta span:last-child');if(meta)meta.textContent=vidReview?'複習模式・可自由拖曳':'需看完 95% 才能進行後測・不可快轉';
   document.getElementById('vid-err').textContent='';
@@ -1826,6 +1829,11 @@ window.addEventListener('load',()=>{
   const tv=document.getElementById('tvid');
   tv.addEventListener('timeupdate',()=>{if(!tv.seeking&&tv.currentTime<=vMax+2)vMax=Math.max(vMax,tv.currentTime);updVid();
     if(name&&!vidReview&&Math.floor(tv.currentTime)%5===0)setProg(name,{vidMax:vMax})});
+  const sk=document.getElementById('vid-seek');let skDrag=false;
+  const skSet=()=>{if(tv.duration)tv.currentTime=sk.value/1000*tv.duration};
+  sk.addEventListener('input',()=>{skDrag=true;skSet()});
+  sk.addEventListener('change',()=>{skSet();skDrag=false});
+  tv.addEventListener('timeupdate',()=>{if(vidReview&&!skDrag&&tv.duration)sk.value=Math.round(tv.currentTime/tv.duration*1000)});
   tv.addEventListener('seeking',()=>{if(tv.currentTime>vMax+1)tv.currentTime=vMax});
   tv.addEventListener('ended',()=>{if(!vidReview){vMax=tv.duration||vMax;setProg(name,{vidMax:vMax})}updVid();document.getElementById('B_vid_play').textContent='⟲ 重新播放'});
   tv.addEventListener('loadedmetadata',()=>{if(vMax>0&&vMax<tv.duration)tv.currentTime=vMax;updVid()});
