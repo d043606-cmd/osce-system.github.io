@@ -1289,23 +1289,34 @@ function stars(n){const r=Math.round(n);return'★'.repeat(r)+'☆'.repeat(5-r)}
 function rdOV(){
   const el=document.getElementById('t-ov'),R=getR();
   if(!R.length){el.innerHTML='<p style="color:rgba(15,23,42,0.8);font-size:.78rem;padding:.75rem 0">尚無考核紀錄</p>';return}
-  const t=R.length,p=R.filter(r=>gScore(r)>=70).length,pr=Math.round(p/t*100);
-  const as=(R.reduce((s,r)=>s+gScore(r),0)/t).toFixed(1);
-  const dd=R.filter(r=>r.dur>0),ad=dd.length?Math.round(dd.reduce((s,r)=>s+r.dur,0)/dd.length):0;
-  const bars=R.slice(0,10).reverse().map(r=>`<div title="${r.name} ${gScore(r)}分" style="flex:1;height:${Math.round(gScore(r)*.5)+4}px;background:${bc(gScore(r))};border-radius:2px 2px 0 0;opacity:.8"></div>`).join('');
-  el.innerHTML=`<div class="dc"><div class="dt">總覽統計</div><div class="sg">
-    <div class="sb"><div class="sv">${t}</div><div class="sl">總考核人次</div></div>
-    <div class="sb"><div class="sv" style="color:${bc(pr)}">${pr}%</div><div class="sl">及格率（≥70分）</div></div>
+  const F=R.filter(isFormal),Pr=R.filter(isPractice);
+  const nPre=F.filter(r=>r.testType==='pre').length,nPost=F.filter(r=>r.testType==='post').length;
+  const t=F.length,p=F.filter(r=>gScore(r)>=70).length,pr=t?Math.round(p/t*100):0;
+  const as=t?(F.reduce((s,r)=>s+gScore(r),0)/t).toFixed(1):'—';
+  const dd=F.filter(r=>r.dur>0),ad=dd.length?Math.round(dd.reduce((s,r)=>s+r.dur,0)/dd.length):0;
+  const bars=F.slice(0,10).reverse().map(r=>`<div title="${r.name} ${gScore(r)}分" style="flex:1;height:${Math.round(gScore(r)*.5)+4}px;background:${bc(gScore(r))};border-radius:2px 2px 0 0;opacity:.8"></div>`).join('');
+  const pN=new Set(Pr.map(r=>String(r.name||'').trim()).filter(Boolean)).size;
+  const pAvg=Pr.length?(Pr.reduce((s,r)=>s+gScore(r),0)/Pr.length).toFixed(1):'—';
+  const pMax=Pr.length?Math.max(...Pr.map(gScore)):'—';
+  el.innerHTML=`<div class="dc"><div class="dt">正式考核統計（前測＋後測）</div><div class="sg">
+    <div class="sb"><div class="sv">${t}</div><div class="sl">正式考核人次<br><span style="font-size:.85em">前測 ${nPre}／後測 ${nPost}</span></div></div>
+    <div class="sb"><div class="sv" style="color:${t?bc(pr):'inherit'}">${t?pr+'%':'—'}</div><div class="sl">及格率（≥70分）</div></div>
     <div class="sb"><div class="sv">${as}</div><div class="sl">平均分數</div></div>
     <div class="sb"><div class="sv">${ad}s</div><div class="sl">平均耗時</div></div>
   </div></div>
-  <div class="dc"><div class="dt">成績走勢（最近10次）</div>
+  <div class="dc"><div class="dt">🔁 練習紀錄（不列入正式統計）</div><div class="sg">
+    <div class="sb"><div class="sv">${Pr.length}</div><div class="sl">練習人次</div></div>
+    <div class="sb"><div class="sv">${pN}</div><div class="sl">練習人數</div></div>
+    <div class="sb"><div class="sv">${pAvg}</div><div class="sl">練習平均分數</div></div>
+    <div class="sb"><div class="sv">${pMax}</div><div class="sl">練習最高分</div></div>
+  </div></div>
+  <div class="dc"><div class="dt">正式考核成績走勢（最近10次）</div>
     <div style="display:flex;align-items:flex-end;gap:3px;height:52px;border-bottom:1px solid rgba(15,23,42,0.1)">${bars}</div>
     <div style="display:flex;justify-content:space-between;font-size:.52rem;color:rgba(15,23,42,0.69);margin-top:.22rem"><span>← 較早</span><span>最近 →</span></div>
   </div>`;
 
-  // 表2 預期目標達成
-  el.innerHTML+=renderGoals(R);
+  // 表2 預期目標達成（只用正式考核資料）
+  el.innerHTML+=renderGoals(F);
 }
 
 // ── 表2 預期目標達成分析（只讀取資料、不寫入）──
@@ -1331,9 +1342,9 @@ function renderGoals(R){
   ${row('提升採血知能','後測平均較前測進步',gain===null?'—':`${gain>=0?'+':''}${gain.toFixed(1)} 分<br><span style="font-size:.55rem;color:rgba(15,23,42,0.85)">${preA.toFixed(1)} → ${postA.toFixed(1)}（配對 n=${pairs.length}）</span>`,`≥ ${GOALS.gain} 分`,ok(gain,GOALS.gain))}
   ${row('後測及格情形','後測及格人數（≥70分）',passRate===null?'—':`${passN}/${postPeople.length} 人<br><span style="font-size:.55rem;color:rgba(15,23,42,0.85)">${passRate.toFixed(1)}%</span>`,'—（參考）','<span style="color:rgba(15,23,42,0.9)">參考</span>')}
   ${row('學員接受度','滿意度平均（5分量表）',sat===null?'—':`${sat.toFixed(2)}<br><span style="font-size:.55rem;color:rgba(15,23,42,0.85)">n=${sv.length}</span>`,`≥ ${GOALS.sat.toFixed(1)}`,ok(sat,GOALS.sat))}
-  ${row('減輕教學人力','認知評量所需教師時間',`0 分鐘<br><span style="font-size:.55rem;color:rgba(15,23,42,0.85)">自動評量 ${nAuto} 人次</span>${saved}`,'0 分鐘（系統自動）','<span style="color:#16a34a">✓ 達標</span>')}
+  ${row('減輕教學人力','認知評量所需教師時間',`0 分鐘<br><span style="font-size:.55rem;color:rgba(15,23,42,0.85)">自動評量 ${nAuto} 人次（正式）</span>${saved}`,'0 分鐘（系統自動）','<span style="color:#16a34a">✓ 達標</span>')}
   </tbody></table></div>
-  <div style="font-size:.55rem;color:rgba(15,23,42,0.77);margin-top:.45rem;line-height:1.6">＊進步幅度只計算「同一姓名同時有前測與後測」的學員（最早前測 vs 最近後測）；及格率以每人最近一次後測計算；練習模式不列入。<br>＊${pairs.length?`配對學員中 ${improved}/${pairs.length} 人後測分數高於前測。`:'目前尚無可配對的前後測資料。'}</div>
+  <div style="font-size:.55rem;color:rgba(15,23,42,0.77);margin-top:.45rem;line-height:1.6">＊本表僅使用正式考核（前測＋後測）資料，練習紀錄不列入。<br>＊進步幅度只計算「同一姓名同時有前測與後測」的學員（最早前測 vs 最近後測）；及格率以每人最近一次後測計算。<br>＊${pairs.length?`配對學員中 ${improved}/${pairs.length} 人後測分數高於前測。`:'目前尚無可配對的前後測資料。'}</div>
   </div>`;
 }
 // ── 統計期間篩選（只影響後台顯示）──
@@ -1352,6 +1363,9 @@ function inPeriod(r){
   const d=parseTs(r.ts);if(!d)return false;const k=ymd(d);
   return (!PF.from||k>=PF.from)&&(!PF.to||k<=PF.to);
 }
+const isFormal=r=>r.testType==='pre'||r.testType==='post';
+const isPractice=r=>r.testType==='practice';
+const NOTE_FORMAL='<div style="font-size:.55rem;color:rgba(15,23,42,0.7);margin:-.3rem 0 .5rem">＊僅計算前測＋後測，不含練習紀錄</div>';
 function getR(){const all=DASH_DATA.length?DASH_DATA:loadR();return all.filter(inPeriod)}
 function pfLabel(){return (!PF.from&&!PF.to)?'全部資料':`${PF.from||'最早'} ～ ${PF.to||'最新'}`}
 function updPfInfo(){const all=DASH_DATA.length?DASH_DATA:loadR();const el=document.getElementById('pf_info');if(el)el.textContent=`此期間 ${getR().length} 筆 / 全部 ${all.length} 筆`}
@@ -1448,7 +1462,7 @@ function exportPP(){
 }
 
 function rdQS(){
-  const el=document.getElementById('t-qs'),R=getR();
+  const el=document.getElementById('t-qs'),R=getR().filter(isFormal);
   if(!R.length){el.innerHTML='<p style="color:rgba(15,23,42,0.8);font-size:.78rem;padding:.75rem 0">尚無考核紀錄</p>';return}
   const nm=["核對醫囑","手部衛生","身份辨識","採血部位","靜脈抽血","試管順序","試管混合","止血處理","多選注意","溶血分析"];
   const st=nm.map((n,i)=>{const f=R.filter(r=>r.qr&&r.qr[i]>=0),c=f.filter(r=>r.qr[i]===1).length,rt=f.length?Math.round(c/f.length*100):null;return{n,rt}});
@@ -1461,11 +1475,11 @@ function rdQS(){
       <div style="height:5px;border-radius:9999px;width:${100-q.rt}%;background:${bc(q.rt)};opacity:.72"></div></div>
       <div class="orb" style="font-size:.6rem;color:${bc(q.rt)};min-width:1.9rem;text-align:right">${100-q.rt}%</div>
     </div>`).join('');
-  el.innerHTML=`<div class="dc"><div class="dt">各題正確率</div>${bars}</div>
+  el.innerHTML=`<div class="dc"><div class="dt">各題正確率</div>${NOTE_FORMAL}${bars}</div>
     <div class="dc"><div class="dt">💣 地雷題排行</div>${danger||'<p style="color:rgba(15,23,42,0.8);font-size:.72rem">目前無明顯地雷題</p>'}</div>`;
 }
 function rdST(){
-  const el=document.getElementById('t-st'),R=getR(),f=R.filter(r=>r.s1>0||r.s2>0);
+  const el=document.getElementById('t-st'),R=getR().filter(isFormal),f=R.filter(r=>r.s1>0||r.s2>0);
   if(!f.length){el.innerHTML='<p style="color:rgba(15,23,42,0.8);font-size:.78rem;padding:.75rem 0">尚無問卷資料</p>';return}
   const dims=['步驟記憶幫助','臨場壓力感','臨床誘答性','學習建議幫助','整體滿意度','操作流暢度','情境真實性','臨床信心提升'];
   const keys=['s1','s2','s3','s4','s5','s6','s7','s8'];
@@ -1487,7 +1501,7 @@ function rdST(){
       <div class="sb"><div class="sv">${aiTimes.length}</div><div class="sl">有閱讀建議人數</div></div>
     </div></div>`:'';
 
-  el.innerHTML=aiExtra+`<div class="dc"><div class="dt">滿意度評分（五分制）</div>
+  el.innerHTML=aiExtra+`<div class="dc"><div class="dt">滿意度評分（五分制）</div>${NOTE_FORMAL}
     <div style="text-align:center;margin-bottom:.72rem"><div class="sv" style="font-size:1.82rem">${oa}</div>
     <div style="font-size:.78rem;color:#b45309;margin:.14rem 0">${stars(parseFloat(oa))}</div>
     <div class="sl">八項加權平均</div></div>${rows}</div>
