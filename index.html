@@ -734,6 +734,7 @@ textarea:focus{border-color:var(--c)}
   <div class="tnav">
     <button class="tbtn active" data-tab="ov">總覽</button>
     <button class="tbtn" data-tab="pp">前後測</button>
+    <button class="tbtn" data-tab="px">練習</button>
     <button class="tbtn" data-tab="qs">題目分析</button>
     <button class="tbtn" data-tab="st">滿意度</button>
     <button class="tbtn" data-tab="tc">教師</button>
@@ -744,6 +745,7 @@ textarea:focus{border-color:var(--c)}
     <div id="t-qs" class="tp"></div>
     <div id="t-st" class="tp"></div>
     <div id="t-pp" class="tp"></div>
+    <div id="t-px" class="tp"></div>
     <div id="t-tc" class="tp"></div>
     <div id="t-rc" class="tp"></div>
   </div>
@@ -1282,7 +1284,7 @@ function submitTeacher(){
 }
 
 function switchTab(id){document.querySelectorAll('.tp').forEach(p=>p.classList.remove('active'));document.querySelectorAll('.tbtn').forEach(b=>b.classList.toggle('active',b.dataset.tab===id));document.getElementById('t-'+id).classList.add('active')}
-function renderDash(){updPfInfo();rdOV();rdPP();rdQS();rdST();rdTC();rdRC();}
+function renderDash(){updPfInfo();rdOV();rdPP();rdPX();rdQS();rdST();rdTC();rdRC();}
 function bc(p){return p>=80?'#16a34a':p>=60?'#b45309':'#dc2626'}
 function stars(n){const r=Math.round(n);return'★'.repeat(r)+'☆'.repeat(5-r)}
 
@@ -1309,7 +1311,7 @@ function rdOV(){
     <div class="sb"><div class="sv">${pN}</div><div class="sl">練習人數</div></div>
     <div class="sb"><div class="sv">${pAvg}</div><div class="sl">練習平均分數</div></div>
     <div class="sb"><div class="sv">${pMax}</div><div class="sl">練習最高分</div></div>
-  </div></div>
+  </div><div onclick="switchTab('px')" style="margin-top:.55rem;text-align:right;font-size:.66rem;color:var(--c);font-weight:700;cursor:pointer">查看個人練習歷程 →</div></div>
   <div class="dc"><div class="dt">正式考核成績走勢（最近10次）</div>
     <div style="display:flex;align-items:flex-end;gap:3px;height:52px;border-bottom:1px solid rgba(15,23,42,0.1)">${bars}</div>
     <div style="display:flex;justify-content:space-between;font-size:.52rem;color:rgba(15,23,42,0.69);margin-top:.22rem"><span>← 較早</span><span>最近 →</span></div>
@@ -1317,6 +1319,40 @@ function rdOV(){
 
   // 表2 預期目標達成（只用正式考核資料）
   el.innerHTML+=renderGoals(F);
+}
+
+
+// ── 練習分頁：個人練習歷程（不列入正式統計）──
+function rdPX(){
+  const el=document.getElementById('t-px');if(!el)return;
+  const R=getR(),Pr=R.filter(isPractice);
+  const by={};Pr.forEach(r=>{const n=String(r.name||'').trim();if(n)(by[n]=by[n]||[]).push(r)});
+  const names=Object.keys(by);
+  const pAvg=Pr.length?(Pr.reduce((s,r)=>s+gScore(r),0)/Pr.length).toFixed(1):'—';
+  const pMax=Pr.length?Math.max(...Pr.map(gScore)):'—';
+  const head=`<div class="dc"><div class="dt">🔁 練習摘要（不列入正式統計）</div><div class="sg">
+    <div class="sb"><div class="sv">${Pr.length}</div><div class="sl">練習人次</div></div>
+    <div class="sb"><div class="sv">${names.length}</div><div class="sl">練習人數</div></div>
+    <div class="sb"><div class="sv">${pAvg}</div><div class="sl">練習平均分數</div></div>
+    <div class="sb"><div class="sv">${pMax}</div><div class="sl">練習最高分</div></div>
+  </div></div>`;
+  if(!names.length){el.innerHTML=head+'<div class="dc"><div class="dt">👤 個人練習歷程</div><p style="color:rgba(15,23,42,0.8);font-size:.74rem;padding:.4rem 0">目前尚無練習紀錄。學員於首頁選擇「🔁 練習」作答後，會顯示在這裡。</p></div>';return}
+  const posts=R.filter(r=>r.testType==='post');
+  const rows=names.map(n=>{
+    const a=by[n].slice().sort((x,y)=>gTime(x)-gTime(y));
+    const sc=a.map(gScore),first=sc[0],last=sc[sc.length-1],mx=Math.max(...sc);
+    const seq=sc.length<=5?sc.join(' → '):`${first} → … → ${last}`;
+    const d=last-first,dTxt=sc.length>1?`<span style="color:${d>0?'#16a34a':d<0?'#dc2626':'rgba(15,23,42,0.7)'};font-weight:700">（${d>0?'+':''}${d}）</span>`:'';
+    const t0=gTime(a[0]);
+    const pst=posts.filter(p=>String(p.name||'').trim()===n&&(!t0||!gTime(p)||gTime(p)>=t0)).sort((x,y)=>gTime(y)-gTime(x))[0];
+    const post=pst?`<span style="color:${bc(gScore(pst))};font-weight:700">✓ ${gScore(pst)} 分</span>`:'<span style="color:rgba(15,23,42,0.6)">尚未後測</span>';
+    return {n,c:a.length,html:`<tr style="border-bottom:1px solid rgba(15,23,42,0.08)"><td style="padding:.42rem .3rem;font-weight:700">${n}</td><td style="padding:.42rem .3rem;text-align:center">${a.length} 次</td><td style="padding:.42rem .3rem">${seq} 分${dTxt}</td><td style="padding:.42rem .3rem;text-align:center;color:${bc(mx)};font-weight:700">${mx}</td><td style="padding:.42rem .3rem;text-align:center">${post}</td></tr>`};
+  }).sort((p,q)=>q.c-p.c).map(o=>o.html).join('');
+  el.innerHTML=head+`<div class="dc"><div class="dt">👤 個人練習歷程</div><div style="font-size:.58rem;color:rgba(15,23,42,0.75);margin:-.3rem 0 .5rem">期間：${pfLabel()}　依練習次數排序</div>
+  <div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:.66rem">
+  <thead><tr style="color:rgba(15,23,42,0.85);border-bottom:1px solid rgba(15,23,42,0.15)"><th style="text-align:left;padding:.3rem">姓名</th><th style="padding:.3rem">練習次數</th><th style="text-align:left;padding:.3rem">歷次分數</th><th style="padding:.3rem">最高分</th><th style="padding:.3rem">練習後的後測</th></tr></thead>
+  <tbody>${rows}</tbody></table></div>
+  <div style="font-size:.55rem;color:rgba(15,23,42,0.7);margin-top:.45rem;line-height:1.6">＊練習紀錄不列入前後測、題目分析、滿意度等正式統計。<br>＊「練習後的後測」為第一次練習之後最近一次的後測成績。</div></div>`;
 }
 
 // ── 表2 預期目標達成分析（只讀取資料、不寫入）──
