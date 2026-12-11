@@ -143,7 +143,11 @@ html,body{width:100%;height:100%;overflow:hidden;background:#f4f8fb;font-family:
 @media (min-width:1400px) and (min-height:760px){#qp>*{zoom:1.6}.fp>*,.scr>.fi,.scr>.home{zoom:1.45}}
 #qgrip{margin:-.65rem -.9rem .1rem;padding:.65rem 0 .35rem;cursor:ns-resize;touch-action:none;flex-shrink:0;position:relative}
 #qgrip .handle{width:44px;height:5px;margin:0 auto;background:rgba(8,145,178,.45)}
-#qgrip::after{content:"⇕ 拖曳調整";position:absolute;right:.9rem;top:.45rem;font-size:.52rem;color:rgba(8,145,178,.75);font-weight:700}
+#qsz{position:absolute;right:.7rem;top:.3rem;display:flex;gap:.3rem}
+#qsz button{font-family:inherit;font-size:.58rem;font-weight:700;color:var(--c);background:rgba(8,145,178,.08);border:1px solid rgba(8,145,178,.35);border-radius:9999px;padding:.22rem .5rem;cursor:pointer;touch-action:manipulation}
+#qsz button:active{background:rgba(8,145,178,.25)}
+#qszr{display:none}#qszr.on{display:inline-block}
+#qgrip{padding-left:.9rem!important}#qgrip .handle{margin:0}
 #qp.dragging{transition:none}
 
 /* ── Full pages ── */
@@ -477,7 +481,7 @@ textarea:focus{border-color:var(--c)}
 
 <!-- QUIZ -->
 <div id="qp">
-  <div id="qgrip" title="上下拖曳可調整題目區大小，點兩下恢復自動"><div class="handle"></div></div>
+  <div id="qgrip" title="上下拖曳可調整題目區大小"><div class="handle"></div><div id="qsz"><button type="button" data-d="1" aria-label="題目區放大">▲ 題目放大</button><button type="button" data-d="-1" aria-label="圖片放大">▼ 圖片放大</button><button type="button" data-d="0" id="qszr">自動</button></div></div>
   <div style="display:flex;align-items:center;gap:.38rem;margin-bottom:.48rem;flex-shrink:0">
     <span id="qbadge" class="orb" style="padding:.12rem .46rem;background:rgba(8,145,178,.1);border:1px solid rgba(8,145,178,.28);color:var(--c);font-size:.48rem;letter-spacing:.12em;border-radius:.25rem">Q01</span>
     <span id="mbadge">⚠ 多選題 — 選出所有正確答案</span>
@@ -1944,17 +1948,30 @@ window.addEventListener('load',()=>{
   op.addEventListener('scroll',chk,{passive:true});window.addEventListener('resize',sync);
 })();
 
-// v12.9：拖曳題目區上方把手，自行調整圖片／題目比例（記在本機，點兩下恢復自動）
+// v12.9：題目區大小可調：按「▲ 題目放大／▼ 圖片放大」或拖曳把手；記在本機，按「自動」恢復
 (function(){
-  const qp=document.getElementById('qp'),g=document.getElementById('qgrip'),K='simmind_panel';
-  const apply=r=>{if(r){qp.style.height=(r*100)+'vh';qp.style.maxHeight='88vh';qp.style.minHeight='0'}else{qp.style.height='';qp.style.maxHeight='';qp.style.minHeight=''}};
+  const qp=document.getElementById('qp'),g=document.getElementById('qgrip'),rb=document.getElementById('qszr'),K='simmind_panel';
+  const cur=()=>qp.getBoundingClientRect().height/innerHeight;
+  const apply=r=>{if(r){qp.style.height=(r*100)+'vh';qp.style.maxHeight='88vh';qp.style.minHeight='0'}else{qp.style.height='';qp.style.maxHeight='';qp.style.minHeight=''}rb.classList.toggle('on',!!r)};
+  const save=r=>{try{r?localStorage.setItem(K,r):localStorage.removeItem(K)}catch(_){}};
+  const clamp=r=>Math.min(.88,Math.max(.28,r));
   let saved=null;try{saved=parseFloat(localStorage.getItem(K))||null}catch(e){}apply(saved);
+  document.querySelectorAll('#qsz button').forEach(b=>{
+    ['pointerdown','touchstart','mousedown'].forEach(ev=>b.addEventListener(ev,e=>e.stopPropagation(),{passive:true}));
+    b.addEventListener('click',e=>{e.stopPropagation();const d=+b.dataset.d;saved=d?clamp(cur()+d*.1):null;apply(saved);save(saved)});
+  });
+  // 拖曳：同時支援觸控（iPhone／LINE 等內建瀏覽器）與滑鼠
   let drag=false;
-  g.addEventListener('pointerdown',e=>{drag=true;qp.classList.add('dragging');try{g.setPointerCapture(e.pointerId)}catch(_){}e.preventDefault()});
-  g.addEventListener('pointermove',e=>{if(!drag)return;const r=Math.min(.88,Math.max(.28,(innerHeight-e.clientY)/innerHeight));saved=r;apply(r)});
-  const end=()=>{if(!drag)return;drag=false;qp.classList.remove('dragging');try{if(saved)localStorage.setItem(K,saved)}catch(_){}};
-  g.addEventListener('pointerup',end);g.addEventListener('pointercancel',end);
-  g.addEventListener('dblclick',()=>{saved=null;try{localStorage.removeItem(K)}catch(_){}apply(null)});
+  const mv=y=>{saved=clamp((innerHeight-y)/innerHeight);apply(saved)};
+  const st=()=>{drag=true;qp.classList.add('dragging')};
+  const en=()=>{if(!drag)return;drag=false;qp.classList.remove('dragging');save(saved)};
+  g.addEventListener('touchstart',e=>{st()},{passive:true});
+  g.addEventListener('touchmove',e=>{if(!drag)return;e.preventDefault();mv(e.touches[0].clientY)},{passive:false});
+  g.addEventListener('touchend',en);g.addEventListener('touchcancel',en);
+  g.addEventListener('mousedown',e=>{st();e.preventDefault()});
+  window.addEventListener('mousemove',e=>{if(drag)mv(e.clientY)});
+  window.addEventListener('mouseup',en);
+  g.addEventListener('dblclick',()=>{saved=null;apply(null);save(null)});
 })();
 </script>
 </body>
