@@ -111,7 +111,9 @@ html,body{width:100%;height:100%;overflow:hidden;background:#f4f8fb;font-family:
 .opt:not(:disabled):active{background:rgba(8,145,178,.16);border-color:rgba(8,145,178,.65)}
 .opt.correct{background:rgba(22,163,74,.14)!important;border-color:var(--green)!important;color:#166534!important}
 .opt.wrong{background:rgba(220,38,38,.14)!important;border-color:var(--red)!important;color:#991b1b!important}
-.opt.msel{background:rgba(8,145,178,.14)!important;border-color:rgba(8,145,178,.6)!important}
+.opt.msel{background:rgba(8,145,178,.16)!important;border:2px solid var(--c)!important;font-weight:700}
+.opt.msel .oidx{background:var(--c);color:#fff;border-color:var(--c)}
+#B_multi:disabled{opacity:.45}
 .opt:disabled{cursor:not-allowed}
 .oidx{min-width:1.35rem;height:1.35rem;border-radius:50%;border:1px solid rgba(15,23,42,0.22);
   display:flex;align-items:center;justify-content:center;font-size:.54rem;font-family:"Orbitron",sans-serif;flex-shrink:0}
@@ -139,6 +141,10 @@ html,body{width:100%;height:100%;overflow:hidden;background:#f4f8fb;font-family:
   .fp>*,.scr>.fi,.scr>.home{zoom:1.3}
 }
 @media (min-width:1400px) and (min-height:760px){#qp>*{zoom:1.6}.fp>*,.scr>.fi,.scr>.home{zoom:1.45}}
+#qgrip{margin:-.65rem -.9rem .1rem;padding:.65rem 0 .35rem;cursor:ns-resize;touch-action:none;flex-shrink:0;position:relative}
+#qgrip .handle{width:44px;height:5px;margin:0 auto;background:rgba(8,145,178,.45)}
+#qgrip::after{content:"⇕ 拖曳調整";position:absolute;right:.9rem;top:.45rem;font-size:.52rem;color:rgba(8,145,178,.75);font-weight:700}
+#qp.dragging{transition:none}
 
 /* ── Full pages ── */
 .fp{z-index:45;background:rgba(255,255,255,.97);display:flex;flex-direction:column;
@@ -471,7 +477,7 @@ textarea:focus{border-color:var(--c)}
 
 <!-- QUIZ -->
 <div id="qp">
-  <div class="handle"></div>
+  <div id="qgrip" title="上下拖曳可調整題目區大小，點兩下恢復自動"><div class="handle"></div></div>
   <div style="display:flex;align-items:center;gap:.38rem;margin-bottom:.48rem;flex-shrink:0">
     <span id="qbadge" class="orb" style="padding:.12rem .46rem;background:rgba(8,145,178,.1);border:1px solid rgba(8,145,178,.28);color:var(--c);font-size:.48rem;letter-spacing:.12em;border-radius:.25rem">Q01</span>
     <span id="mbadge">⚠ 多選題 — 選出所有正確答案</span>
@@ -1256,8 +1262,9 @@ function renderQ(d){
   document.getElementById('qtext').textContent=d.q;
   document.getElementById('qsub').textContent=d.sub;
   document.getElementById('mbadge').style.display=isM?'inline':'none';
-  document.getElementById('mwrap').style.display=isM?'block':'none';
-  document.getElementById('B_multi').disabled=false;
+  // v12.8：單選、多選都先點選，再按「確認送出」，避免誤觸
+  document.getElementById('mwrap').style.display='block';
+  const sb=document.getElementById('B_multi');sb.disabled=true;sb.textContent=isM?'確認送出（可複選）✓':'確認送出 ✓';
   const el=document.getElementById('opts');el.innerHTML='';
   // 練習模式：選項順序打亂；OPT_MAP[畫面位置] = 原始選項編號
   OPT_MAP=d.opts.map((_,i)=>i);
@@ -1265,17 +1272,19 @@ function renderQ(d){
   OPT_MAP.forEach((orig,i)=>{const txt=d.opts[orig];
     const b=document.createElement('button');b.className='opt';
     b.innerHTML=`<span class="oidx">${i+1}</span><span style="flex:1">${txt}</span>`;
-    b.addEventListener('click',()=>{if(isM)toggleM(i,b);else checkS(i,d)});
+    b.addEventListener('click',()=>{if(ans)return;if(isM)toggleM(i,b);else pickS(i,b)});
     el.appendChild(b);
   });
 }
 function checkS(idx,d){
   if(ans)return;ans=true;
-  const bs=Array.from(document.querySelectorAll('.opt'));bs.forEach(b=>b.disabled=true);
+  const bs=Array.from(document.querySelectorAll('.opt'));bs.forEach(b=>{b.disabled=true;b.classList.remove('msel')});
   if(OPT_MAP[idx]===d.ans){qr[curQ]=1;bs[idx].classList.add('correct');score++;updS();toast('✓ 正確！',true);speak("分析正確。");setTimeout(nextQ,1500)}
   else{qr[curQ]=0;bs[idx].classList.add('wrong');toast('✕ 偏離標準，進入下一關。',false);speak("警告。答案偏離標準規範。");setTimeout(nextQ,1700)}
 }
-function toggleM(idx,btn){const p=msel.indexOf(idx);if(p===-1){msel.push(idx);btn.classList.add('msel')}else{msel.splice(p,1);btn.classList.remove('msel')}}
+function toggleM(idx,btn){const p=msel.indexOf(idx);if(p===-1){msel.push(idx);btn.classList.add('msel')}else{msel.splice(p,1);btn.classList.remove('msel')}document.getElementById('B_multi').disabled=!msel.length}
+function pickS(idx,btn){msel=[idx];document.querySelectorAll('.opt').forEach(b=>b.classList.toggle('msel',b===btn));document.getElementById('B_multi').disabled=false}
+function submitAns(){const d=OSCE[curQ];if(!msel.length||ans)return;if(d.type==='multi')submitMulti();else{document.getElementById('B_multi').disabled=true;checkS(msel[0],d)}}
 function submitMulti(){
   if(ans)return;ans=true;
   const d=OSCE[curQ];Array.from(document.querySelectorAll('.opt')).forEach(b=>b.disabled=true);document.getElementById('B_multi').disabled=true;
@@ -1902,7 +1911,7 @@ window.addEventListener('load',()=>{
   document.getElementById('tname').addEventListener('keydown',e=>{if(e.key==='Enter')goPatient()});
   document.getElementById('B_patient').addEventListener('click',goTrainee);
   document.getElementById('B_trainee').addEventListener('click',startOSCE);
-  document.getElementById('B_multi').addEventListener('click',submitMulti);
+  document.getElementById('B_multi').addEventListener('click',submitAns);
   document.querySelectorAll('.rbtn[data-g]').forEach(b=>b.addEventListener('click',()=>rate(b)));
   document.querySelectorAll('.wbtn').forEach(b=>b.addEventListener('click',()=>b.classList.toggle('on')));
   document.getElementById('B_submit').addEventListener('click',submitSurvey);
@@ -1933,6 +1942,19 @@ window.addEventListener('load',()=>{
   if(window.ResizeObserver){new ResizeObserver(sync).observe(qp);new ResizeObserver(chk).observe(op)}
   new MutationObserver(()=>{op.scrollTop=0;requestAnimationFrame(sync)}).observe(op,{childList:true});
   op.addEventListener('scroll',chk,{passive:true});window.addEventListener('resize',sync);
+})();
+
+// v12.9：拖曳題目區上方把手，自行調整圖片／題目比例（記在本機，點兩下恢復自動）
+(function(){
+  const qp=document.getElementById('qp'),g=document.getElementById('qgrip'),K='simmind_panel';
+  const apply=r=>{if(r){qp.style.height=(r*100)+'vh';qp.style.maxHeight='88vh';qp.style.minHeight='0'}else{qp.style.height='';qp.style.maxHeight='';qp.style.minHeight=''}};
+  let saved=null;try{saved=parseFloat(localStorage.getItem(K))||null}catch(e){}apply(saved);
+  let drag=false;
+  g.addEventListener('pointerdown',e=>{drag=true;qp.classList.add('dragging');try{g.setPointerCapture(e.pointerId)}catch(_){}e.preventDefault()});
+  g.addEventListener('pointermove',e=>{if(!drag)return;const r=Math.min(.88,Math.max(.28,(innerHeight-e.clientY)/innerHeight));saved=r;apply(r)});
+  const end=()=>{if(!drag)return;drag=false;qp.classList.remove('dragging');try{if(saved)localStorage.setItem(K,saved)}catch(_){}};
+  g.addEventListener('pointerup',end);g.addEventListener('pointercancel',end);
+  g.addEventListener('dblclick',()=>{saved=null;try{localStorage.removeItem(K)}catch(_){}apply(null)});
 })();
 </script>
 </body>
