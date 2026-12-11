@@ -1393,8 +1393,28 @@ function renderTStudent(d){
   const sc=s=>`<span style="color:${bc(s)};font-weight:800">${s}</span>`;
   const diff=pre&&post?post.score-pre.score:null;
   const wrong=r=>r&&Array.isArray(r.qs)?OSCE.filter((q,i)=>r.qs[i]===0):[];
-  const wl=post?wrong(post):wrong(pre),wlFrom=post?'後測':'前測';
-  const wrongHtml=(pre||post)?(wl.length?wl.map(q=>`<div style="border-left:3px solid #dc2626;background:rgba(220,38,38,.05);padding:.4rem .55rem;border-radius:.35rem;margin-bottom:.35rem"><div style="font-weight:700;font-size:.72rem">Q${q.id} ${q.title}<span style="font-weight:400;color:rgba(15,23,42,0.6)">（${q.skill}）</span></div><div style="font-size:.66rem;color:rgba(15,23,42,0.85);margin-top:.15rem;line-height:1.55">${q.correctExplain}</div></div>`).join(''):`<p style="font-size:.72rem;color:#16a34a">${wlFrom}全部答對 🎉</p>`):'<p style="font-size:.72rem">尚無作答紀錄</p>';
+  // v12.6：同時列出前測與後測的錯題，並標示前測錯、後測已改正的題目
+  const has=r=>r&&Array.isArray(r.qs)&&r.qs.length>0;
+  const wPre=wrong(pre),wPost=wrong(post),postIds=new Set(wPost.map(q=>q.id));
+  const qCard=(q,c,bg,tag)=>`<div style="border-left:3px solid ${c};background:${bg};padding:.4rem .55rem;border-radius:.35rem;margin-bottom:.35rem"><div style="font-weight:700;font-size:.72rem">Q${q.id} ${q.title}<span style="font-weight:400;color:rgba(15,23,42,0.6)">（${q.skill}）</span>${tag?`<span style="float:right;font-size:.6rem;font-weight:700;color:${c}">${tag}</span>`:''}</div><div style="font-size:.66rem;color:rgba(15,23,42,0.85);margin-top:.15rem;line-height:1.55">${q.correctExplain}</div></div>`;
+  const RED='#dc2626',RBG='rgba(220,38,38,.05)',GRN='#16a34a',GBG='rgba(22,163,74,.06)';
+  const sub=t=>`<div style="font-size:.7rem;font-weight:800;margin:.55rem 0 .35rem">${t}</div>`;
+  const none='<p style="font-size:.72rem;color:rgba(15,23,42,0.6)">無作答明細</p>';
+  let wrongHtml;
+  if(!pre&&!post)wrongHtml='<p style="font-size:.72rem">尚無作答紀錄</p>';
+  else{
+    const postPart=!post?sub('後測')+'<p style="font-size:.72rem;color:rgba(15,23,42,0.6)">尚未完成後測</p>'
+      :sub(`後測答錯（${wPost.length} 題）`)+(!has(post)?none:wPost.length?wPost.map(q=>qCard(q,RED,RBG,wPre.some(p=>p.id===q.id)?'前後測皆錯':'後測新錯')).join(''):`<p style="font-size:.72rem;color:${GRN}">後測全部答對 🎉</p>`);
+    const prePart=!pre?sub('前測')+'<p style="font-size:.72rem;color:rgba(15,23,42,0.6)">無前測紀錄</p>'
+      :sub(`前測答錯（${wPre.length} 題）`)+(!has(pre)?none:wPre.length?wPre.map(q=>post&&has(post)&&!postIds.has(q.id)?qCard(q,GRN,GBG,'後測已改正'):qCard(q,RED,RBG,post&&has(post)?'仍答錯':'')).join(''):`<p style="font-size:.72rem;color:${GRN}">前測全部答對 🎉</p>`);
+    // v12.6：錯題比率（前測 vs 後測）＋逐題對照
+    const N=OSCE.length,rate=(r,w)=>has(r)?`${w.length}/${N} 題<br><b style="font-size:1.05rem;color:${w.length?RED:GRN}">${Math.round(w.length/N*100)}%</b>`:'—';
+    const box=(lbl,r,w)=>`<div style="flex:1;text-align:center;background:rgba(15,23,42,.03);border-radius:.4rem;padding:.4rem .2rem;font-size:.66rem">${lbl}錯題率<br>${r?rate(r,w):'未完成'}</div>`;
+    const mk=(r,i)=>!has(r)?'<span style="color:rgba(15,23,42,.35)">—</span>':r.qs[i]===0?`<span style="color:${RED};font-weight:800">✗</span>`:`<span style="color:${GRN};font-weight:800">✓</span>`;
+    const grid=`<table style="width:100%;border-collapse:collapse;font-size:.64rem;margin-top:.5rem"><tr style="color:rgba(15,23,42,.6)"><th style="text-align:left;padding:.2rem">題目</th><th style="width:3rem">前測</th><th style="width:3rem">後測</th></tr>${OSCE.map((q,i)=>`<tr style="border-top:1px solid rgba(15,23,42,.08)"><td style="padding:.25rem .2rem">Q${q.id} ${q.title}</td><td style="text-align:center">${mk(pre,i)}</td><td style="text-align:center">${mk(post,i)}</td></tr>`).join('')}</table>`;
+    const rateHtml=`<div style="display:flex;gap:.4rem;align-items:center">${box('前測',pre,wPre)}<div style="font-size:.9rem;color:rgba(15,23,42,.4)">→</div>${box('後測',post,wPost)}</div>${grid}`;
+    wrongHtml=rateHtml+postPart+prePart;
+  }
   const prHtml=pr.length?`${pr.length} 次：${pr.map(p=>sc(p.score)).join(' → ')} 分`:'尚未練習';
   return `<div class="dc"><div class="dt">👤 ${esc2(d.name)}</div>
     <div style="font-size:.66rem;color:rgba(15,23,42,0.75);margin:-.3rem 0 .55rem">${esc2(d.seniority||'—')}・${esc2(d.dept||'—')}</div>
@@ -1406,7 +1426,7 @@ function renderTStudent(d){
     </div>
     ${diff!==null?`<div style="text-align:center;font-size:.76rem;margin:.5rem 0;font-weight:700;color:${diff>0?'#16a34a':diff<0?'#dc2626':'rgba(15,23,42,0.7)'}">進步 ${diff>0?'+':''}${diff} 分</div>`:''}
   </div>
-  <div class="dc"><div class="dt">❗ ${wlFrom}答錯題目（實體考核可加強指導）</div>${wrongHtml}</div>
+  <div class="dc"><div class="dt">❗ 前後測答錯題目（實體考核可加強指導）</div>${wrongHtml}</div>
   <div class="dc"><div class="dt">🔁 練習歷程</div><div style="font-size:.74rem">${prHtml}</div></div>`;
 }
 function openTeacher(){
