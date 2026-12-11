@@ -124,6 +124,22 @@ html,body{width:100%;height:100%;overflow:hidden;background:#f4f8fb;font-family:
 #toast.ok{opacity:1;background:rgba(22,163,74,.14);border:1px solid var(--green);color:#166534}
 #toast.err{opacity:1;background:rgba(220,38,38,.14);border:1px solid var(--red);color:#991b1b}
 
+/* ── v12.7 版面自適應：題目面板依內容自動調整高度；電腦版放大字體並置中 ── */
+#qp{height:auto;min-height:36vh;max-height:74vh}
+#opts{flex:0 1 auto;min-height:0}
+#opts.more{-webkit-mask-image:linear-gradient(to bottom,#000 82%,transparent);mask-image:linear-gradient(to bottom,#000 82%,transparent)}
+#qhint{display:none;text-align:center;font-size:.6rem;color:var(--c);font-weight:700;padding-top:.25rem;flex-shrink:0}
+#qhint.on{display:block}
+@media (min-width:900px) and (min-height:560px){
+  #qp{min-height:0;left:50%;right:auto;width:min(900px,94vw);transform:translate(-50%,100%);border:1px solid rgba(8,145,178,.3);border-bottom:none;padding:.9rem 1.4rem calc(.9rem + var(--sb))}
+  #qp.open{transform:translate(-50%,0)}
+  #qp>*{zoom:1.4}
+  #opts{display:grid;grid-template-columns:1fr 1fr;gap:.45rem;align-content:start}
+  #hud{zoom:1.6}#toast,#vring{zoom:1.35}
+  .fp>*,.scr>.fi,.scr>.home{zoom:1.3}
+}
+@media (min-width:1400px) and (min-height:760px){#qp>*{zoom:1.6}.fp>*,.scr>.fi,.scr>.home{zoom:1.45}}
+
 /* ── Full pages ── */
 .fp{z-index:45;background:rgba(255,255,255,.97);display:flex;flex-direction:column;
   align-items:center;overflow-y:auto;-webkit-overflow-scrolling:touch;
@@ -463,6 +479,7 @@ textarea:focus{border-color:var(--c)}
   <h2 id="qtext" style="font-size:.88rem;font-weight:700;line-height:1.42;margin-bottom:.14rem;flex-shrink:0"></h2>
   <p id="qsub" style="color:rgba(15,23,42,0.73);font-size:.64rem;margin-bottom:.48rem;flex-shrink:0"></p>
   <div id="opts"></div>
+  <div id="qhint">▼ 下方還有選項，請往下滑</div>
   <div id="mwrap" style="display:none;margin-top:.48rem;flex-shrink:0">
     <button id="B_multi" class="gb gb-c" style="font-size:.8rem">送出答案 ✓</button>
   </div>
@@ -1907,6 +1924,16 @@ window.addEventListener('load',()=>{
   document.getElementById('pwm').addEventListener('click',e=>{if(e.target===document.getElementById('pwm'))closePW()});
   renderHome();show('s-boot');
 });
+
+// v12.7：依題目面板實際高度同步 --panel（進度條、角框、提示位置），選項超出時顯示往下滑提示
+(function(){
+  const qp=document.getElementById('qp'),op=document.getElementById('opts'),hint=document.getElementById('qhint');
+  const chk=()=>{const more=op.scrollHeight-op.clientHeight-op.scrollTop>4;op.classList.toggle('more',more);hint.classList.toggle('on',more)};
+  const sync=()=>{document.documentElement.style.setProperty('--panel',qp.getBoundingClientRect().height+'px');chk()};
+  if(window.ResizeObserver){new ResizeObserver(sync).observe(qp);new ResizeObserver(chk).observe(op)}
+  new MutationObserver(()=>{op.scrollTop=0;requestAnimationFrame(sync)}).observe(op,{childList:true});
+  op.addEventListener('scroll',chk,{passive:true});window.addEventListener('resize',sync);
+})();
 </script>
 </body>
 </html>
